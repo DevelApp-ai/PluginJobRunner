@@ -10,6 +10,10 @@
 #   JOBRUNNER_API_KEY               API key required on the ApiKey header of all API requests
 #   JOBRUNNER_ALLOW_ANONYMOUS_HEALTH_PROBES  "true"/"1" to exempt /health* from the
 #                                   API key check so Kubernetes probes work (default-off)
+#   KubernetesJobExecutor__Enabled         "true" to let Quartz schedules create
+#                                   batch/v1 Jobs on the cluster (default-off, org G4)
+#   KubernetesJobExecutor__Image           container image the created Jobs run
+#                                   (required when KubernetesJobExecutor__Enabled=true)
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app
 COPY publish/container/ .

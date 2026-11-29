@@ -262,6 +262,48 @@ namespace JobRunner
             services.AddHostedService<QuartzHostedService>();
 
             #endregion
+
+            #region Kubernetes job executor (PJR #19; default-off per org G4)
+
+            // Quartz schedules materialize as batch/v1 Jobs on the target cluster
+            // and status is reported back into the shared job record. The whole
+            // module is opt-in: with Enabled=false nothing is registered.
+            var kubernetesJobOptions = Configuration
+                .GetSection(JobRunner.Kubernetes.KubernetesJobExecutorOptions.ConfigSection)
+                .Get<JobRunner.Kubernetes.KubernetesJobExecutorOptions>()
+                ?? new JobRunner.Kubernetes.KubernetesJobExecutorOptions();
+            services.AddSingleton(kubernetesJobOptions);
+
+            if (kubernetesJobOptions.Enabled)
+            {
+                if (string.IsNullOrWhiteSpace(kubernetesJobOptions.Image))
+                {
+                    throw new InvalidOperationException(
+                        "KubernetesJobExecutor:Image is required when KubernetesJobExecutor:Enabled is true.");
+                }
+
+                // Workload-scoped target cluster: in-cluster service account by
+                // default, or the kubeconfig path/context carried with the
+                // workload definition for cross-cluster moves.
+                var kubernetesConfig = string.IsNullOrWhiteSpace(kubernetesJobOptions.KubeConfigPath)
+                    ? k8s.KubernetesClientConfiguration.BuildDefaultConfig()
+                    : k8s.KubernetesClientConfiguration.BuildConfigFromConfigFile(
+                        kubernetesJobOptions.KubeConfigPath, kubernetesJobOptions.KubeContext);
+                var kubernetesClient = new k8s.Kubernetes(kubernetesConfig);
+                services.AddSingleton<k8s.IKubernetes>(kubernetesClient);
+                services.AddSingleton<JobRunner.Kubernetes.IKubernetesCluster>(sp =>
+                    new JobRunner.Kubernetes.KubernetesClusterClient(sp.GetRequiredService<k8s.IKubernetes>()));
+                services.AddSingleton<JobRunner.Kubernetes.IKubernetesJobDispatcher,
+                    JobRunner.Kubernetes.KubernetesJobDispatcher>();
+                services.AddSingleton<JobRunner.Kubernetes.KubernetesEmitJob>();
+                services.AddScoped<JobRunner.Kubernetes.KubernetesJobRecordStore>();
+                services.AddHostedService<JobRunner.Kubernetes.KubernetesJobStatusMonitor>();
+                services.AddSingleton(new JobSchedule(
+                    jobType: typeof(JobRunner.Kubernetes.KubernetesEmitJob),
+                    cronExpression: kubernetesJobOptions.EmitCronExpression));
+            }
+
+            #endregion
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

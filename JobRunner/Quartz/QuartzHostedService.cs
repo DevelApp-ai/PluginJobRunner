@@ -13,15 +13,18 @@ namespace JobRunner.Quartz
         private readonly ISchedulerFactory _schedulerFactory;
         private readonly IJobFactory _jobFactory;
         private readonly IEnumerable<JobSchedule> _jobSchedules;
+        private readonly IServiceProvider _serviceProvider;
 
         public QuartzHostedService(
             ISchedulerFactory schedulerFactory,
             IJobFactory jobFactory,
-            IEnumerable<JobSchedule> jobSchedules)
+            IEnumerable<JobSchedule> jobSchedules,
+            IServiceProvider serviceProvider)
         {
             _schedulerFactory = schedulerFactory;
             _jobSchedules = jobSchedules;
             _jobFactory = jobFactory;
+            _serviceProvider = serviceProvider;
         }
         public IScheduler Scheduler { get; set; }
 
@@ -29,6 +32,10 @@ namespace JobRunner.Quartz
         {
             Scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
             Scheduler.JobFactory = _jobFactory;
+
+            // Expose the root provider to jobs (scoped services like
+            // JobDbContext); see JobRunner.Kubernetes.SchedulerContextExtensions.
+            Scheduler.Context.Put("ServiceProvider", _serviceProvider);
 
             foreach (var jobSchedule in _jobSchedules)
             {
