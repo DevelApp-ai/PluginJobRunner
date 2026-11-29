@@ -7,6 +7,9 @@
 # Configuration via environment variables:
 #   ConnectionStrings__JobDatabase   SQL Server connection string
 #   JOBRUNNER_PLUGIN_DIRECTORY      plugin folder (defaults to /app/Plugins)
+#   JOBRUNNER_API_KEY               API key required on the ApiKey header of all API requests
+#   JOBRUNNER_ALLOW_ANONYMOUS_HEALTH_PROBES  "true"/"1" to exempt /health* from the
+#                                   API key check so Kubernetes probes work (default-off)
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app
 COPY publish/container/ .
