@@ -15,3 +15,9 @@ fleet = DevelApp.PluginJobRunner.Executors + DevelApp.PluginJobRunner.Interface;
 DevelApp.PluginJobRunner.Model is a corpus-skip (no tests reference it — a
 warning-skip, not a deferral); the JobRunner host (Web SDK) is not a package
 and is never profiled; DevelApp-Repo-Global #54).
+
+Lane revision: 3 (2026-11-29, tracker #13 close-out: profiles last regenerated 2026-11-22
+run #6, before PR #17 landed the blessed IJobExecutionContext contract in
+PluginInterface (2026-11-27) — this run refreshes the fleet so the drift gate
+stays clean; binding question (csproj 1.0.0 vs GitVersion releases) remains
+tracked in DevelApp-Repo-Global #54).
