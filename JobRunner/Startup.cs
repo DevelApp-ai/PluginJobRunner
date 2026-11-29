@@ -35,6 +35,7 @@ using System.IO;
 using Quartz;
 using JobRunner.HealthChecks;
 using JobRunner.Validation;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Quartz.Impl;
 using Quartz.Spi;
@@ -244,11 +245,16 @@ namespace JobRunner
 
             #region Health Checks
 
+            // "ready": database availability gates rollout (readiness probes).
+            // "live": process/scheduler/plugin state only (liveness probes), so a
+            // database outage does not fail liveness and trigger a restart loop.
+            // /health/live and /health/ready are mapped per tag; /health keeps the
+            // full aggregate for backwards compatibility.
             services.AddHealthChecks()
-                .AddDbContextCheck<JobDbContext>("Database")
-                .AddCheck<DatabaseHealthCheck>("Database Extended")
-                .AddCheck<QuartzHealthCheck>("Quartz Scheduler")
-                .AddCheck<PluginLoaderHealthCheck>("Plugin Loader");
+                .AddDbContextCheck<JobDbContext>("Database", tags: new[] { "ready" })
+                .AddCheck<DatabaseHealthCheck>("Database Extended", tags: new[] { "ready" })
+                .AddCheck<QuartzHealthCheck>("Quartz Scheduler", tags: new[] { "live" })
+                .AddCheck<PluginLoaderHealthCheck>("Plugin Loader", tags: new[] { "live" });
 
             #endregion
             // Debug end
@@ -303,6 +309,21 @@ namespace JobRunner
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+
+                // Liveness: process + Quartz scheduler + plugin loader only.
+                // Stays green during a database outage so kubelet does not restart the pod.
+                endpoints.MapHealthChecks("/health/live", new HealthCheckOptions
+                {
+                    Predicate = registration => registration.Tags.Contains("live")
+                });
+
+                // Readiness: database availability. Fails (503) while SQL Server is unreachable.
+                endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions
+                {
+                    Predicate = registration => registration.Tags.Contains("ready")
+                });
+
+                // Full aggregate (liveness + readiness), kept for backwards compatibility.
                 endpoints.MapHealthChecks("/health");
             });
         }

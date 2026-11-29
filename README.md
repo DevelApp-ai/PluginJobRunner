@@ -57,6 +57,31 @@ Running the container needs the database connection string:
 
     docker run -e "ConnectionStrings__JobDatabase=Server=...;Database=JobDatabase;..." -p 8080:8080 ghcr.io/develapp-ai/pluginjobrunner:latest
 
+### API key and health probes (Kubernetes)
+
+All API requests require an `ApiKey` header, validated against the `JOBRUNNER_API_KEY` environment variable (preferred) or the `ApiKey` configuration key.
+
+Three health endpoints are mapped:
+
+* `/health/live` — liveness: process, Quartz scheduler and plugin loader only. Stays green during a database outage, so a kubelet liveness probe never restarts the pod because SQL Server is down.
+* `/health/ready` — readiness: database availability. Returns 503 while the database is unreachable.
+* `/health` — full aggregate of both (kept for backwards compatibility).
+
+Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be exempted from the key check. The exemption is opt-in and **default-off** (org G4):
+
+    docker run \
+      -e "ConnectionStrings__JobDatabase=Server=...;Database=JobDatabase;..." \
+      -e "JOBRUNNER_API_KEY=<secret>" \
+      -e "JOBRUNNER_ALLOW_ANONYMOUS_HEALTH_PROBES=true" \
+      -p 8080:8080 ghcr.io/develapp-ai/pluginjobrunner:latest
+
+(equivalently the config key `ApiSecurity:AllowAnonymousHealthProbes`, or environment `ApiSecurity__AllowAnonymousHealthProbes=true`). Only paths under `/health` are exempt; every other endpoint still requires the API key. Suggested probe wiring:
+
+    livenessProbe:
+      httpGet: { path: /health/live, port: 8080 }
+    readinessProbe:
+      httpGet: { path: /health/ready, port: 8080 }
+
 ## Shared substrate contract (decision DevelApp-Repo-Global #89)
 
 PJR carries the org-standard job execution contract shared by LaunchMobile-Platform and Taskhandler:
