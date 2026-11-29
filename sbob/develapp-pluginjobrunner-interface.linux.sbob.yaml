@@ -8,7 +8,7 @@ metadata:
     develapp.io/binding: package-purl
     develapp.io/generator: sbobforge@1.0.0
     develapp.io/grammar-lock-sha256: 8e5651bf16ecf80ab37c143263072547922c294ad593ca17fe68cdef116ffe57
-    develapp.io/behavior-hash: 3e5a35e79a7e5e3e25369102ea831f7be9f92d66785c255fe4fa658683bfb86e
+    develapp.io/behavior-hash: e7fbed7efc7f44cfaacd47bcb3d3bded1ee7e132110c2ff1d53e9e5a670a018b
 spec:
   architectures: [amd64]
   imageID: pkg:nuget/develapp.pluginjobrunner.interface@1.0.0

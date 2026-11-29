@@ -6,7 +6,7 @@
   "targetOs": "linux",
   "architectures": [ "amd64" ],
   "sutGlobs": [ "PluginInterface/**/*.cs" ],
-  "testGlobs": [ "JobExecutorTest/MergeSortArrayTest.cs" ],
+  "testGlobs": [ "JobExecutorTest/JobExecutionContextTests.cs", "JobExecutorTest/MergeSortArrayTest.cs" ],
   "pathPolicies": [],
   "execPathPolicy": {},
   "allowParseError": []

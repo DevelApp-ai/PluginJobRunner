@@ -1,0 +1,13 @@
+{
+  "packageType": "nuget",
+  "packageName": "DevelApp.PluginJobRunner.Model",
+  "packageVersion": "1.0.0",
+  "namespace": "develapp",
+  "targetOs": "linux",
+  "architectures": [ "amd64" ],
+  "sutGlobs": [ "JobExecutorModel/**/*.cs" ],
+  "testGlobs": [ "JobExecutorTest/JobExecutionContextTests.cs" ],
+  "pathPolicies": [],
+  "execPathPolicy": {},
+  "allowParseError": []
+}
