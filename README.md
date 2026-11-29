@@ -82,6 +82,20 @@ Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be
     readinessProbe:
       httpGet: { path: /health/ready, port: 8080 }
 
+### Kubernetes job executor (PJR #19, decision DevelApp-Repo-Global #89)
+
+The runner can materialize Quartz schedules as `batch/v1` Jobs on a target cluster and report their status back into the shared job record. The whole module is opt-in and **default-off** (org G4): set `KubernetesJobExecutor:Enabled` (or env `KubernetesJobExecutor__Enabled=true`) plus `KubernetesJobExecutor:Image` (env `KubernetesJobExecutor__Image`). With `Enabled=false` no Kubernetes client, Quartz job or monitor is registered.
+
+How it works:
+
+* A Quartz job source (`KubernetesJobExecutor:EmitCronExpression`, default once a minute) fires and creates a `batch/v1` Job named deterministically from `(WorkloadId, TriggerId, scheduled fire time)` — RFC 1123 compliant, max 63 chars.
+* **Idempotency / no double-fires:** the same fire always computes the same Job name; if the Job already exists (re-schedule after a workload move between clusters, or a duplicate fire) the create conflict is detected and recorded as `createdNew=false` instead of creating a second Job.
+* **Workload portability:** executor identity is workload-scoped (`WorkloadId`), and the target cluster travels with the workload definition — `KubeConfigPath`/`KubeContext` override the in-cluster service account for cross-cluster moves. In-cluster, the pod's service account namespace is used unless `Namespace` is set.
+* **Observability:** every fire and status observation is written to the Job row (`k8s-job:` marker in `JobExecutionMessage`, carrying the batch/v1 Job name, terminal reason, terminal message and container restart count), so status stays visible after a move; a Job that disappears before terminal observation (e.g. TTL-GC) is marked `missing=true` rather than blocking the monitor.
+* Created Jobs carry labels (`app.kubernetes.io/managed-by=pluginjobrunner`, workload/correlation/trigger labels) and env vars (`PJR_WORKLOAD_ID`, `PJR_TRIGGER_ID`, `PJR_CORRELATION_ID`, `PJR_JOB_EXECUTOR`, `PJR_JOB_DATA`, `PJR_SCHEDULED_FIRE_UTC`, …) so the workload container can act on the shared-contract metadata. `ttlSecondsAfterFinished` (default 3600) lets the cluster garbage-collect finished Jobs.
+
+RBAC (least privilege, matches the k8s-testkit job-runner Role): jobs `create`/`get`/`list`/`update`, pods `get`/`list`; no direct pod create.
+
 ## Shared substrate contract (decision DevelApp-Repo-Global #89)
 
 PJR carries the org-standard job execution contract shared by LaunchMobile-Platform and Taskhandler:
