@@ -6,7 +6,8 @@
 #
 # Configuration via environment variables:
 #   ConnectionStrings__JobDatabase   SQL Server connection string
-#   JOBRUNNER_PLUGIN_DIRECTORY      plugin folder (defaults to /app/Plugins)
+#   JOBRUNNER_PLUGIN_DIRECTORY      plugin folder (set explicitly below to the
+#                                   absolute container path /app/Plugins; issue #24)
 #   JOBRUNNER_API_KEY               API key required on the ApiKey header of all API requests
 #   JOBRUNNER_ALLOW_ANONYMOUS_HEALTH_PROBES  "true"/"1" to exempt /health* from the
 #                                   API key check so Kubernetes probes work (default-off)
@@ -18,5 +19,10 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app
 COPY publish/container/ .
 ENV ASPNETCORE_URLS=http://+:8080
+# Explicit absolute plugin path so the container never depends on the
+# relative default resolution (issue #24: v1.0.4 crashlooped on new Uri("Plugins")).
+# The PluginDirectoryResolver (issue #21) makes relative values safe too; this
+# pins the documented container contract in the image itself.
+ENV JOBRUNNER_PLUGIN_DIRECTORY=/app/Plugins
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "JobRunner.dll"]
