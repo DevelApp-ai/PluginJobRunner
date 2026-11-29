@@ -63,7 +63,13 @@ namespace JobRunner.HealthChecks
                     pluginCount++;
                 }
 
-                // If we have plugins, check the factory
+                // If we have a factory, report its view too. An empty plugin
+                // directory or an empty factory is a VALID deployment state
+                // (issue #27: a DB-less liveness probe must not report
+                // Degraded while the scheduler runs fine) — the counts stay
+                // visible in the message for monitoring. Only actual load
+                // failures (the catch below) are Unhealthy, and a missing
+                // loader is Degraded.
                 if (_pluginFactory != null)
                 {
                     var allInstances = _pluginFactory.GetAllInstanceNamesDescriptionsAndVersions();
@@ -71,12 +77,6 @@ namespace JobRunner.HealthChecks
                     foreach (var instance in allInstances)
                     {
                         factoryCount++;
-                    }
-
-                    if (factoryCount == 0)
-                    {
-                        return HealthCheckResult.Degraded(
-                            "Plugin loader is working but no plugins are loaded in the factory");
                     }
 
                     return HealthCheckResult.Healthy(
