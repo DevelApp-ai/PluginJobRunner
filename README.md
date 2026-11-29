@@ -30,6 +30,9 @@ Unit testing needs to cover business rules or key components. This rule only has
 Unit testing is done using XUnit (base testing), FluentAssertions (failing test readability), AutoFixture (easier unit testing setup), Moq (Mocking framework without shims support)
 
 ## How to use
+
+The plugin folder is configured by precedence (issue #21): the `JOBRUNNER_PLUGIN_DIRECTORY` environment variable first, then the `PluginDirectory` config key, then `./Plugins`. Relative values are resolved against the current directory, so a bare `dotnet JobRunner.dll` no longer crashes on the default.
+
 ### Startup in Visual Studio
 Press F5 in Visual Studio when solution has started up.
 Visual studio will startup with Swagger. Under the startup it shows the precise ports used as they might be different depending on the system running it. Default SSL setting on the WebApi needs a selfsigned SSL certificate that Visual Studio can generate automatically.

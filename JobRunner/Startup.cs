@@ -98,10 +98,13 @@ namespace JobRunner
 
             #region Plugin Integration
 
-            // Configure plugin directory from configuration or environment
-            var pluginDirectory = Configuration.GetValue<string>("PluginDirectory") 
-                ?? Environment.GetEnvironmentVariable("JOBRUNNER_PLUGIN_DIRECTORY")
-                ?? Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
+            // Configure plugin directory with the documented precedence
+            // (env var wins, then config, then ./Plugins default); always
+            // resolved to an absolute path so the plugin loader URI is valid
+            // (issue #21).
+            var pluginDirectory = JobRunner.PluginDirectoryResolver.Resolve(
+                Environment.GetEnvironmentVariable(JobRunner.PluginDirectoryResolver.EnvironmentVariable),
+                Configuration.GetValue<string>(JobRunner.PluginDirectoryResolver.ConfigKey));
 
             // Ensure plugin directory exists
             if (!Directory.Exists(pluginDirectory))
