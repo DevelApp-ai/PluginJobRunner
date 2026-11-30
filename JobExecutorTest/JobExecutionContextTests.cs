@@ -1,4 +1,3 @@
-using FluentAssertions;
 using JobExecutorModel;
 using JobRunner.JobExecutionFactory;
 using JobRunner.Telemetry;
@@ -34,14 +33,14 @@ namespace JobExecutorTest
                 enqueuedAtUtc: enqueued,
                 cancellationToken: cts.Token);
 
-            context.JobId.Should().Be("42");
-            context.CorrelationId.Should().Be("corr-1");
-            context.JobExecutorName.Should().Be("JobExecutor.MergeSortArray");
-            context.EmittedBy.Should().Be("LaunchMobile-Server");
-            context.TriggerId.Should().Be("trigger-9");
-            context.TriggerExpression.Should().Be("0 0/5 * * * ?");
-            context.EnqueuedAtUtc.Should().Be(enqueued);
-            context.CancellationToken.Should().Be(cts.Token);
+            Assert.Equal("42", context.JobId);
+            Assert.Equal("corr-1", context.CorrelationId);
+            Assert.Equal("JobExecutor.MergeSortArray", context.JobExecutorName);
+            Assert.Equal("LaunchMobile-Server", context.EmittedBy);
+            Assert.Equal("trigger-9", context.TriggerId);
+            Assert.Equal("0 0/5 * * * ?", context.TriggerExpression);
+            Assert.Equal(enqueued, context.EnqueuedAtUtc);
+            Assert.Equal(cts.Token, context.CancellationToken);
         }
 
         [Fact]
@@ -51,8 +50,8 @@ namespace JobExecutorTest
             context.Properties["gateway"] = "github";
             context.Properties["Gateway"] = "robot";
 
-            context.Properties["gateway"].Should().Be("github");
-            context.Properties["Gateway"].Should().Be("robot");
+            Assert.Equal("github", context.Properties["gateway"]);
+            Assert.Equal("robot", context.Properties["Gateway"]);
         }
 
         [Fact]
@@ -64,7 +63,7 @@ namespace JobExecutorTest
             log.Add(null);
             log.Add("second");
 
-            log.Messages.Should().Equal("first", "second");
+            Assert.Equal(new[] { "first", "second" }, log.Messages);
         }
 
         [Fact]
@@ -75,7 +74,8 @@ namespace JobExecutorTest
             typed.Add("one");
 
             var again = ((IJobExecutionContext)context).Log;
-            again.Messages.Should().ContainSingle().Which.Should().Be("one");
+            var single = Assert.Single(again.Messages);
+            Assert.Equal("one", single);
         }
 
         [Fact]
@@ -91,10 +91,10 @@ namespace JobExecutorTest
 
             var context = JobExecutionContextFactory.CreateForRequest(request);
 
-            context.JobExecutorName.Should().Be("JobExecutor.MergeSortArray");
-            context.EmittedBy.Should().Be("LaunchMobile-Server");
-            context.TriggerId.Should().Be("t-1");
-            context.CorrelationId.Should().NotBeNullOrEmpty();
+            Assert.Equal("JobExecutor.MergeSortArray", context.JobExecutorName);
+            Assert.Equal("LaunchMobile-Server", context.EmittedBy);
+            Assert.Equal("t-1", context.TriggerId);
+            Assert.False(string.IsNullOrEmpty(context.CorrelationId));
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace JobExecutorTest
         {
             var request = new PostJobRequest { CorrelationId = "keep-me" };
             var context = JobExecutionContextFactory.CreateForRequest(request);
-            context.CorrelationId.Should().Be("keep-me");
+            Assert.Equal("keep-me", context.CorrelationId);
         }
 
         [Fact]
@@ -121,13 +121,13 @@ namespace JobExecutorTest
 
             var context = JobExecutionContextFactory.CreateForJob(job);
 
-            context.JobId.Should().Be("7");
-            context.CorrelationId.Should().Be("corr-7");
-            context.JobExecutorName.Should().Be("JobExecutor.MergeSortArray");
-            context.EmittedBy.Should().Be("LaunchMobile-Builder");
-            context.TriggerId.Should().Be("trigger-7");
-            context.TriggerExpression.Should().Be("0 0 12 * * ?");
-            context.EnqueuedAtUtc.UtcDateTime.Should().Be(job.Enqueued);
+            Assert.Equal("7", context.JobId);
+            Assert.Equal("corr-7", context.CorrelationId);
+            Assert.Equal("JobExecutor.MergeSortArray", context.JobExecutorName);
+            Assert.Equal("LaunchMobile-Builder", context.EmittedBy);
+            Assert.Equal("trigger-7", context.TriggerId);
+            Assert.Equal("0 0 12 * * ?", context.TriggerExpression);
+            Assert.Equal(job.Enqueued, context.EnqueuedAtUtc.UtcDateTime);
         }
 
         [Fact]
@@ -135,7 +135,7 @@ namespace JobExecutorTest
         {
             var job = new Job { JobId = 1, JobExecutor = "JobExecutor.MergeSortArray" };
             var context = JobExecutionContextFactory.CreateForJob(job);
-            context.CorrelationId.Should().NotBeNullOrEmpty();
+            Assert.False(string.IsNullOrEmpty(context.CorrelationId));
         }
     }
 
@@ -157,13 +157,13 @@ namespace JobExecutorTest
                 using var activity = JobTelemetry.StartJobActivity(
                     "42", "corr-42", "JobExecutor.MergeSortArray", "trigger-1", "LaunchMobile-Server");
 
-                activity.Should().NotBeNull();
-                activity.OperationName.Should().Be(JobTelemetry.ActivityNameJobExecution);
-                activity.GetTagItem(JobTelemetry.TagJobId).Should().Be("42");
-                activity.GetTagItem(JobTelemetry.TagCorrelationId).Should().Be("corr-42");
-                activity.GetTagItem(JobTelemetry.TagJobExecutor).Should().Be("JobExecutor.MergeSortArray");
-                activity.GetTagItem(JobTelemetry.TagTriggerId).Should().Be("trigger-1");
-                activity.GetTagItem(JobTelemetry.TagEmittedBy).Should().Be("LaunchMobile-Server");
+                Assert.NotNull(activity);
+                Assert.Equal(JobTelemetry.ActivityNameJobExecution, activity.OperationName);
+                Assert.Equal("42", activity.GetTagItem(JobTelemetry.TagJobId));
+                Assert.Equal("corr-42", activity.GetTagItem(JobTelemetry.TagCorrelationId));
+                Assert.Equal("JobExecutor.MergeSortArray", activity.GetTagItem(JobTelemetry.TagJobExecutor));
+                Assert.Equal("trigger-1", activity.GetTagItem(JobTelemetry.TagTriggerId));
+                Assert.Equal("LaunchMobile-Server", activity.GetTagItem(JobTelemetry.TagEmittedBy));
             }
             finally
             {
@@ -186,8 +186,8 @@ namespace JobExecutorTest
         [Fact]
         public void ActivitySourceNameIsStableWireContract()
         {
-            JobTelemetry.ActivitySourceName.Should().Be("DevelApp.PluginJobRunner");
-            JobTelemetry.TagCorrelationId.Should().Be("pjr.job.correlation_id");
+            Assert.Equal("DevelApp.PluginJobRunner", JobTelemetry.ActivitySourceName);
+            Assert.Equal("pjr.job.correlation_id", JobTelemetry.TagCorrelationId);
         }
     }
 }

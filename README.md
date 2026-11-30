@@ -27,7 +27,7 @@ Logging will be done using Serilog as it is rather configurable and easy to work
 
 Unit testing needs to cover business rules or key components. This rule only has one key component which is the sorting of the array. It is possible to make an integration test of putting data into the scheduler but that will not be included.
 
-Unit testing is done using XUnit (base testing), FluentAssertions (failing test readability), AutoFixture (easier unit testing setup), Moq (Mocking framework without shims support)
+Unit testing is done using XUnit (base testing), AutoFixture (easier unit testing setup), Moq (Mocking framework without shims support)
 
 ## How to use
 
