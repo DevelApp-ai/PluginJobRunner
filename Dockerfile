@@ -6,6 +6,9 @@
 #
 # Configuration via environment variables:
 #   ConnectionStrings__JobDatabase   PostgreSQL connection string
+#   Database__AutoMigrate             "false" to disable startup auto-migration
+#                                     (default true; PJR #31, see README)
+#   Database__MigrateTimeoutSeconds    startup retry budget for migration (default 60)
 #   JOBRUNNER_PLUGIN_DIRECTORY      plugin folder (set explicitly below to the
 #                                   absolute container path /app/Plugins; issue #24)
 #   JOBRUNNER_API_KEY               API key required on the ApiKey header of all API requests

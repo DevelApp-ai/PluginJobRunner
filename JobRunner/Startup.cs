@@ -33,6 +33,7 @@ using FluentValidation;
 using System.IO;
 using Quartz;
 using JobRunner.HealthChecks;
+using JobRunner.Database;
 using JobRunner.Validation;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
@@ -234,6 +235,15 @@ namespace JobRunner
                     // 2026-11-29). SQL Server is no longer supported for the Jobs store.
                     options.UseNpgsql(connectionString));
 
+            // Automatic migration (PJR #31; Lars 2026-11-30): on by default,
+            // opt-out Database:AutoMigrate=false. The hosted service below runs
+            // it once at host startup (fail-fast: unreachable PostgreSQL fails
+            // the startup after Database:MigrateTimeoutSeconds of retries).
+            var databaseOptions = Configuration.GetSection(DatabaseOptions.ConfigSection)
+                .Get<DatabaseOptions>() ?? new DatabaseOptions();
+            services.AddSingleton(databaseOptions);
+            services.AddScoped<IJobDatabaseMigrator, JobDatabaseMigrator>();
+
             #endregion
 
             #region Quartz
@@ -262,6 +272,11 @@ namespace JobRunner
 
             #endregion
             // Debug end
+
+            // Migration first: hosted services start in registration order, and
+            // the Quartz jobs below write Job rows, so the schema must exist before
+            // the scheduler fires (PJR #31).
+            services.AddHostedService<DatabaseMigrationService>();
 
             services.AddHostedService<QuartzHostedService>();
 
@@ -311,21 +326,14 @@ namespace JobRunner
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, JobDbContext jobContext, IApiVersionDescriptionProvider provider)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IApiVersionDescriptionProvider provider)
         {
             if (env.IsDevelopment())
             {
-                // Make sure the database is created and up to date. 
-                if (jobContext.Database.CanConnect())
-                {
-                    jobContext.Database.Migrate();
-                }
-                else
-                {
-                    // Create database and apply migrations on it
-                    jobContext.Database.EnsureCreated();
-                }
-
+                // Database schema is created/migrated automatically at startup by
+                // DatabaseMigrationService (PJR #31), uniformly for all environments.
+                // EnsureCreated is gone by design: a schema it creates carries no
+                // __EFMigrationsHistory and bricks the next Migrate() call.
                 app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
@@ -339,8 +347,8 @@ namespace JobRunner
             }
             else
             {
-                // In test and prod the DevOps pipeline should handle migration
-                jobContext.Database.CanConnect();
+                // Production/test: same automatic startup migration (PJR #31);
+                // external migration is only needed with AutoMigrate=false.
             }
 
             app.UseHttpsRedirection();

@@ -85,6 +85,27 @@ Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be
     readinessProbe:
       httpGet: { path: /health/ready, port: 8080 }
 
+### Automatic database migration (PJR #31)
+
+The runner applies its EF Core migrations automatically at host startup, **before Kestrel accepts requests**, in every environment (on by default; Lars's decision 2026-11-30). `MigrateAsync` creates the database if it does not exist yet, so a fresh PostgreSQL deployment (the rig's PostgreSQL pod, a local `docker run postgres`) needs no external schema step. With no pending migrations the pass is a no-op, so pod restarts (the chaos/checkpoint suite's restart case) migrate nothing and start immediately.
+
+Fail-fast semantics: while PostgreSQL is unreachable, attempts are retried every `Database:MigrateRetryDelaySeconds` (default 5s) inside a `Database:MigrateTimeoutSeconds` budget (default 60s). If migration has not succeeded by then, host startup **fails** and the pod restarts - an unreachable database stays visible as a crashloop instead of quietly degrading readiness.
+
+Concurrent replicas are serialized with a PostgreSQL advisory lock (`pg_advisory_lock`), so a rolling update's overlap cannot race two `MigrateAsync` transactions.
+
+Configuration keys (env: `Database__AutoMigrate`, `Database__MigrateTimeoutSeconds`, `Database__MigrateRetryDelaySeconds`):
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `Database:AutoMigrate` | `true` | Apply migrations at startup; `false` hands schema ownership to an external step (e.g. `dotnet ef database update`) |
+| `Database:MigrateTimeoutSeconds` | `60` | Startup retry budget before failing fast |
+| `Database:MigrateRetryDelaySeconds` | `5` | Delay between attempts while the database is unreachable |
+
+Notes:
+
+* The old Development-only `CanConnect/Migrate/EnsureCreated` dance is gone. `EnsureCreated` was removed by design: the schema it creates carries no `__EFMigrationsHistory`, so the next `Migrate()` call fails on the existing table. A development database previously created with `EnsureCreated` must be dropped once.
+* The migration pass needs a user with `CREATE DATABASE` privilege when the database does not exist yet, and `CREATE` on the schema otherwise.
+
 ### Kubernetes job executor (PJR #19, decision DevelApp-Repo-Global #89)
 
 The runner can materialize Quartz schedules as `batch/v1` Jobs on a target cluster and report their status back into the shared job record. The whole module is opt-in and **default-off** (org G4): set `KubernetesJobExecutor:Enabled` (or env `KubernetesJobExecutor__Enabled=true`) plus `KubernetesJobExecutor:Image` (env `KubernetesJobExecutor__Image`). With `Enabled=false` no Kubernetes client, Quartz job or monitor is registered.
