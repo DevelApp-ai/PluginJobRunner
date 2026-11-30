@@ -16,7 +16,7 @@ The JobRunner is responsible for checking regularly if there has come new jobs i
 
 The Quartz setup and use is modified from [Creating a Quartz.NET hosted service with ASP.NET Core by Andrew Lock](https://andrewlock.net/creating-a-quartz-net-hosted-service-with-asp-net-core/) as his version allows for constructor dependency injection for jobs. His version is explains having the jobs created in the startup which is ok for some jobs but again have the problem that changing a job recycles the application pool. For a configurable job runner that is not acceptable. The problem is mainly a WebApi problem as the service is configured to wait for the jobs finish the run. Use of the [DisallowConcurrentExecution] might cause a problem but also solves a problem on a jobrunner.
 
-The JobRunner Startup on development is set to create the database if missing run migrations on the database
+The JobRunner Startup on development is set to create the database if missing run migrations on the database. The Jobs store runs on PostgreSQL (Npgsql EF Core provider, PJR #29; decision 2026-11-29); SQL Server is no longer supported.
 
 There should be a frontend WebApi server for relaying the Api from the JobRunner service. The Frontend server in a production environment be a frontend server in a DMZ zone. As it would have somewhat the same as is done in the JobRunner in terms of the Api and just asa proxy it is seen as trivial and not included.
 
@@ -41,7 +41,7 @@ To use the Api from the OpenApi UI you need to authorize using the green button 
 
 ## Migrations
 Migrations are created with ```dotnet ef migrations add InitialCreate -s ../JobRunner -o data -v``` in the JobExecutorModel project
-Migrations are done with ```dotnet ef database update -s ../JobRunner``` in the JobExecutorModel project
+Migrations are done with ```dotnet ef database update -s ../JobRunner``` in the JobExecutorModel project (design-time provider is set by `JobDbContextFactory`; `ConnectionStrings:JobDatabase` must point at the PostgreSQL instance)
 
 ## Packaging and releases
 The solution ships as both NuGet packages and an executable:
@@ -58,7 +58,7 @@ Consuming the packages from the org feed requires authentication with a GitHub P
 
 Running the container needs the database connection string:
 
-    docker run -e "ConnectionStrings__JobDatabase=Server=...;Database=JobDatabase;..." -p 8080:8080 ghcr.io/develapp-ai/pluginjobrunner:latest
+    docker run -e "ConnectionStrings__JobDatabase=Host=<postgres-host>;Port=5432;Database=JobDatabase;Username=...;Password=..." -p 8080:8080 ghcr.io/develapp-ai/pluginjobrunner:latest
 
 ### API key and health probes (Kubernetes)
 
@@ -66,14 +66,14 @@ All API requests require an `ApiKey` header, validated against the `JOBRUNNER_AP
 
 Three health endpoints are mapped:
 
-* `/health/live` — liveness: process, Quartz scheduler and plugin loader only. Stays green during a database outage, so a kubelet liveness probe never restarts the pod because SQL Server is down.
+* `/health/live` — liveness: process, Quartz scheduler and plugin loader only. Stays green during a database outage, so a kubelet liveness probe never restarts the pod because PostgreSQL is down.
 * `/health/ready` — readiness: database availability. Returns 503 while the database is unreachable.
 * `/health` — full aggregate of both (kept for backwards compatibility).
 
 Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be exempted from the key check. The exemption is opt-in and **default-off** (org G4):
 
     docker run \
-      -e "ConnectionStrings__JobDatabase=Server=...;Database=JobDatabase;..." \
+      -e "ConnectionStrings__JobDatabase=Host=<postgres-host>;Port=5432;Database=JobDatabase;Username=...;Password=..." \
       -e "JOBRUNNER_API_KEY=<secret>" \
       -e "JOBRUNNER_ALLOW_ANONYMOUS_HEALTH_PROBES=true" \
       -p 8080:8080 ghcr.io/develapp-ai/pluginjobrunner:latest

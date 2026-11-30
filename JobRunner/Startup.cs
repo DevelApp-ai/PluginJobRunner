@@ -27,7 +27,6 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using JobExecutorModel;
 using Serilog;
-using Microsoft.Data.SqlClient;
 using System.Text.Json.Serialization;
 using JobRunner.ApiSecurity;
 using FluentValidation;
@@ -231,7 +230,9 @@ namespace JobRunner
 
             var connectionString = Configuration.GetConnectionString("JobDatabase");
             services.AddDbContext<JobDbContext>(options =>
-                    options.UseSqlServer(connectionString));
+                    // PostgreSQL (Npgsql) is the persistence provider (PJR #29, decision
+                    // 2026-11-29). SQL Server is no longer supported for the Jobs store.
+                    options.UseNpgsql(connectionString));
 
             #endregion
 
@@ -362,7 +363,7 @@ namespace JobRunner
                     Predicate = registration => registration.Tags.Contains("live")
                 });
 
-                // Readiness: database availability. Fails (503) while SQL Server is unreachable.
+                // Readiness: database availability. Fails (503) while PostgreSQL is unreachable.
                 endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions
                 {
                     Predicate = registration => registration.Tags.Contains("ready")

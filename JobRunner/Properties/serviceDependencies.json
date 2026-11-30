@@ -1,8 +1,8 @@
 {
   "dependencies": {
-    "mssql1": {
-      "type": "mssql",
-      "connectionId": "ConnectionStrings:JobContext"
+    "postgresql1": {
+      "type": "postgresql",
+      "connectionId": "ConnectionStrings:JobDatabase"
     }
   }
 }
