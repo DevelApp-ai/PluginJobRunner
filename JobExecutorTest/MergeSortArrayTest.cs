@@ -2,7 +2,6 @@ using JobExecutor;
 using PluginInterface;
 using System;
 using Xunit;
-using FluentAssertions;
 using AutoFixture.Xunit2;
 
 namespace JobExecutorTest
@@ -22,7 +21,7 @@ namespace JobExecutorTest
             catch
             {
             }
-            starts.Should().BeTrue();
+            Assert.True(starts);
         }
 
         // Edge case: Non-JSON data is handled by validation in ExecuteJob
@@ -38,9 +37,11 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.HaveLength(2).And.BeEquivalentTo(jobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(2, result.returnedJobData.Length);
+            Assert.Equal(jobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -50,9 +51,9 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeFalse();
-            result.returnedJobData.Should().BeNullOrWhiteSpace();
-            result.error.Should().NotBeNullOrWhiteSpace();
+            Assert.False(result.success);
+            Assert.True(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.False(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -62,9 +63,9 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeFalse();
-            result.returnedJobData.Should().BeNullOrWhiteSpace();
-            result.error.Should().NotBeNullOrWhiteSpace();
+            Assert.False(result.success);
+            Assert.True(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.False(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -74,9 +75,9 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeFalse();
-            result.returnedJobData.Should().BeNullOrWhiteSpace();
-            result.error.Should().NotBeNullOrWhiteSpace();
+            Assert.False(result.success);
+            Assert.True(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.False(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -86,9 +87,11 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.HaveLength(3).And.BeEquivalentTo(jobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(3, result.returnedJobData.Length);
+            Assert.Equal(jobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -98,9 +101,10 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.BeEquivalentTo(jobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(jobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -111,9 +115,10 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.BeEquivalentTo(returnedJobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(returnedJobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
         [Theory, AutoData]
@@ -124,9 +129,10 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.BeEquivalentTo(returnedJobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(returnedJobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
 
@@ -138,9 +144,10 @@ namespace JobExecutorTest
 
             (bool success, string returnedJobData, string error) result = mergeSortArray.ExecuteJob(jobExecutionContext, jobData);
 
-            result.success.Should().BeTrue();
-            result.returnedJobData.Should().NotBeNullOrWhiteSpace().And.BeEquivalentTo(returnedJobData);
-            result.error.Should().BeNullOrWhiteSpace();
+            Assert.True(result.success);
+            Assert.False(string.IsNullOrWhiteSpace(result.returnedJobData));
+            Assert.Equal(returnedJobData, result.returnedJobData);
+            Assert.True(string.IsNullOrWhiteSpace(result.error));
         }
 
         #endregion

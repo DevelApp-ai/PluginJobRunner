@@ -2,7 +2,6 @@ using JobRunner.JobExecutionFactory;
 using System;
 using System.IO;
 using Xunit;
-using FluentAssertions;
 
 namespace JobExecutorTest
 {
@@ -24,7 +23,7 @@ namespace JobExecutorTest
                 using var factory = new JobExecutorFactory(pluginPathUri);
 
                 // Assert
-                factory.Should().NotBeNull();
+                Assert.NotNull(factory);
             }
             finally
             {
@@ -43,9 +42,10 @@ namespace JobExecutorTest
             var invalidPath = new Uri(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
 
             // Act & Assert
-            Action act = () => new JobExecutorFactory(invalidPath);
-            act.Should().Throw<Exception>()
-                .WithMessage("*Error occured when loading JobExecutors*");
+            // ThrowsAny (not Throws) because the factory may throw a derived
+            // exception type; the contract here is the base-type + message.
+            var ex = Assert.ThrowsAny<Exception>(() => new JobExecutorFactory(invalidPath));
+            Assert.Contains("Error occured when loading JobExecutors", ex.Message);
         }
 
         #endregion
@@ -68,7 +68,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor("SomeNamespace.SomePlugin");
 
                 // Assert
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {
@@ -96,7 +96,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor("InvalidFormat");
 
                 // Assert
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {
@@ -124,7 +124,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor(string.Empty);
 
                 // Assert
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {
@@ -152,7 +152,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor(null);
 
                 // Assert
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {
@@ -208,9 +208,8 @@ namespace JobExecutorTest
                 factory.Dispose();
 
                 // Act & Assert
-                Action act = () => factory.GetJobExecutor("Test.Plugin");
-                act.Should().Throw<ObjectDisposedException>()
-                    .WithMessage("*JobExecutorFactory*");
+                var ex = Assert.Throws<ObjectDisposedException>(() => factory.GetJobExecutor("Test.Plugin"));
+                Assert.Contains("JobExecutorFactory", ex.Message);
             }
             finally
             {
@@ -237,12 +236,11 @@ namespace JobExecutorTest
                 // Act
                 using (factory = new JobExecutorFactory(pluginPathUri))
                 {
-                    factory.Should().NotBeNull();
+                    Assert.NotNull(factory);
                 }
 
                 // Assert - after using block, factory should be disposed
-                Action act = () => factory.GetJobExecutor("Test.Plugin");
-                act.Should().Throw<ObjectDisposedException>();
+                Assert.Throws<ObjectDisposedException>(() => factory.GetJobExecutor("Test.Plugin"));
             }
             finally
             {
@@ -274,7 +272,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor("Invalid..Name..Format");
 
                 // Assert - Should return null, not crash
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {
@@ -309,7 +307,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor(fullName);
 
                 // Assert
-                result.Should().BeNull(); // Plugin doesn't exist, but parsing should work
+                Assert.Null(result); // Plugin doesn't exist, but parsing should work
             }
             finally
             {
@@ -341,7 +339,7 @@ namespace JobExecutorTest
                 var result = factory.GetJobExecutor(fullName);
 
                 // Assert
-                result.Should().BeNull();
+                Assert.Null(result);
             }
             finally
             {

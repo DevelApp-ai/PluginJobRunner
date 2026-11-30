@@ -1,4 +1,3 @@
-using FluentAssertions;
 using JobRunner.Database;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -89,9 +88,9 @@ namespace JobExecutorTest
             var failure = await Assert.ThrowsAnyAsync<InvalidOperationException>(
                 () => service.StartAsync(CancellationToken.None));
 
-            failure.Message.Should().Contain("fail-fast");
-            failure.Message.Should().Contain("Database:AutoMigrate=false");
-            failure.InnerException.Should().NotBeNull();
+            Assert.Contains("fail-fast", failure.Message);
+            Assert.Contains("Database:AutoMigrate=false", failure.Message);
+            Assert.NotNull(failure.InnerException);
         }
 
         [Fact]
@@ -118,9 +117,9 @@ namespace JobExecutorTest
         {
             var options = new DatabaseOptions();
 
-            options.AutoMigrate.Should().BeTrue();
-            options.MigrateTimeoutSeconds.Should().Be(60);
-            options.MigrateRetryDelaySeconds.Should().Be(5);
+            Assert.True(options.AutoMigrate);
+            Assert.Equal(60, options.MigrateTimeoutSeconds);
+            Assert.Equal(5, options.MigrateRetryDelaySeconds);
         }
     }
 }
