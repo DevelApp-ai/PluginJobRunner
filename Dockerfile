@@ -5,7 +5,7 @@
 # credentials and no SDK inside the image layers.
 #
 # Configuration via environment variables:
-#   ConnectionStrings__JobDatabase   SQL Server connection string
+#   ConnectionStrings__JobDatabase   PostgreSQL connection string
 #   JOBRUNNER_PLUGIN_DIRECTORY      plugin folder (set explicitly below to the
 #                                   absolute container path /app/Plugins; issue #24)
 #   JOBRUNNER_API_KEY               API key required on the ApiKey header of all API requests
