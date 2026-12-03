@@ -34,6 +34,7 @@ using System.IO;
 using Quartz;
 using JobRunner.HealthChecks;
 using JobRunner.Database;
+using JobRunner.JobExecutionFactory;
 using JobRunner.Validation;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
@@ -191,10 +192,26 @@ namespace JobRunner
             // ========================================================================
             // Typed Plugin Factories - for type-safe execution
             // ========================================================================
-            
+
+            // Typed loader for the IJobExecutor<TInput, TOutput> shape (PJR #35):
+            // the typed factory below requires an IPluginLoader for its closed
+            // generic plugin interface. Without this registration the factory
+            // singleton cannot be constructed, and because JobsController takes
+            // it as a constructor dependency, EVERY api/Jobs request failed with
+            // an empty-body HTTP 500 before reaching the action - including the
+            // documented 400 PluginNotFound path (suite 15 rig run 2026-12-03).
+            // The typed loader scans the same plugin directory as the basic one,
+            // so a typed plugin (e.g. MergeSortGeneric in module SortArray) is
+            // discovered by both.
+            var typedFilePluginLoader = new FilePluginLoader<IJobExecutor<MergeSortInput, MergeSortOutput>>(
+                new Uri(pluginDirectory),
+                securityValidator);
+            services.AddSingleton(typedFilePluginLoader);
+            services.AddSingleton<IPluginLoader<IJobExecutor<MergeSortInput, MergeSortOutput>>>(typedFilePluginLoader);
+
             // Register typed factory for type-safe job executors
             services.AddSingleton<TypedPluginClassFactory<IJobExecutor<MergeSortInput, MergeSortOutput>, MergeSortInput, MergeSortOutput>>();
-            
+
             // Also register the basic plugin factory for backward compatibility
             services.AddSingleton<PluginClassFactory<IJobExecutor>>(provider =>
                 provider.GetRequiredService<ResilientPluginClassFactory<IJobExecutor>>());
@@ -275,8 +292,12 @@ namespace JobRunner
 
             // Migration first: hosted services start in registration order, and
             // the Quartz jobs below write Job rows, so the schema must exist before
-            // the scheduler fires (PJR #31).
+            // the scheduler fires (PJR #31). The seeding service runs after
+            // migration and before the scheduler so dispatched jobs find their
+            // executors from the first trigger (PJR #35).
             services.AddHostedService<DatabaseMigrationService>();
+
+            services.AddHostedService<PluginFactorySeedingService>();
 
             services.AddHostedService<QuartzHostedService>();
 

@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DevelApp.RuntimePluggableClassFactory" Version="2.1.8" />
+    <PackageReference Include="DevelApp.RuntimePluggableClassFactory" Version="2.1.22" />
     <PackageReference Include="kubernetesclient" Version="17.0.14" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.10">
