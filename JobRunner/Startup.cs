@@ -209,6 +209,16 @@ namespace JobRunner
             services.AddSingleton(typedFilePluginLoader);
             services.AddSingleton<IPluginLoader<IJobExecutor<MergeSortInput, MergeSortOutput>>>(typedFilePluginLoader);
 
+            // Rejection visibility (PJR #40): track plugin files rejected by
+            // security validation so the seeding service can log an ERROR
+            // summary and the plugin-loader health check can report Degraded
+            // with the rejection list, instead of every dispatch silently
+            // answering 400 PluginNotFound for the affected executors.
+            var pluginValidationFailureState = new PluginValidationFailureState(
+                filePluginLoader,
+                typedFilePluginLoader);
+            services.AddSingleton(pluginValidationFailureState);
+
             // Register typed factory for type-safe job executors
             services.AddSingleton<TypedPluginClassFactory<IJobExecutor<MergeSortInput, MergeSortOutput>, MergeSortInput, MergeSortOutput>>();
 

@@ -33,13 +33,16 @@ namespace JobRunner.JobExecutionFactory
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<PluginFactorySeedingService> _logger;
+        private readonly PluginValidationFailureState _validationFailureState;
 
         public PluginFactorySeedingService(
             IServiceProvider serviceProvider,
-            ILogger<PluginFactorySeedingService> logger)
+            ILogger<PluginFactorySeedingService> logger,
+            PluginValidationFailureState validationFailureState)
         {
             _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _validationFailureState = validationFailureState ?? throw new ArgumentNullException(nameof(validationFailureState));
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
@@ -96,6 +99,29 @@ namespace JobRunner.JobExecutionFactory
             _logger.LogInformation(
                 "Plugin factory seeding: {PluginCount} plugin(s) discovered, {FactoryCount} factory/factories seeded.",
                 discovered.Count(), seededFactories);
+
+            // PJR #40: a staged plugin that failed security validation looks
+            // exactly like an empty plugin directory at the dispatch surface
+            // (every dispatch answers 400 PluginNotFound) while the pod stays
+            // Running and /health/live returns 200. Surface the rejections
+            // loudly at startup so the operator (and the k8s test kit) gets
+            // a pointer instead of eight downstream 400 legs.
+            if (_validationFailureState.HasFailures)
+            {
+                foreach (var failure in _validationFailureState.Failures)
+                {
+                    _logger.LogError(
+                        "Plugin REJECTED by security validation and NOT available for dispatch: {PluginFile} (folder {PluginFolder}, risk {RiskLevel}): {Issues}",
+                        failure.PluginFile,
+                        failure.PluginFolder,
+                        failure.RiskLevel,
+                        failure.Issues);
+                }
+
+                _logger.LogError(
+                    "Plugin factory seeding completed with {Count} REJECTED plugin file(s); their executors answer 400 PluginNotFound until the deployment is fixed. See the Plugin Loader health check (/health/live) for the current rejection list.",
+                    _validationFailureState.Failures.Count);
+            }
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
