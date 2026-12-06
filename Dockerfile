@@ -18,7 +18,7 @@
 #                                   batch/v1 Jobs on the cluster (default-off, org G4)
 #   KubernetesJobExecutor__Image           container image the created Jobs run
 #                                   (required when KubernetesJobExecutor__Enabled=true)
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY publish/container/ .
 ENV ASPNETCORE_URLS=http://+:8080
