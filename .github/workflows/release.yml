@@ -69,7 +69,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '9.0.x'
+        dotnet-version: '10.0.x'
 
     # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
     # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
@@ -117,8 +117,8 @@ jobs:
         # FilePluginLoader finds them (PluginDirectory: Plugins).
         # NOTE: the self-contained publishes must NOT pass --no-restore:
         # the solution-level restore produced RID-less assets
-        # (net9.0 only), so a publish with -r win-x64/linux-x64 would
-        # fail with NETSDK1047 (no 'net9.0/win-x64' target in
+        # (net10.0 only), so a publish with -r win-x64/linux-x64 would
+        # fail with NETSDK1047 (no 'net10.0/win-x64' target in
         # project.assets.json). Without --no-restore, dotnet publish
         # runs a RID-aware restore for the given -r itself.
         # /p:Version keeps the GitVersion semver in the published

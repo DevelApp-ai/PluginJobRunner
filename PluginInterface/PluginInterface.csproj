@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>DevelApp.PluginJobRunner.Interface</PackageId>
     <Authors>Lars Shakya Buch-Jepsen</Authors>
     <Company>DevelApp.ai ApS</Company>
