@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>02 B Job ledger + evidence detail</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">02 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">B  Job ledger + evidence detail</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Correlation and raw JobExecutionMessage before action buttons • statuses are stored numeric values</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Filter panel frame" x="48" y="162" width="1344" height="82" rx="10" fill="#111C26" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Filter label" x="72" y="195" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="72" dy="0">FILTER / SEARCH</tspan>
+</text>
+<rect id="Filter 0 background" x="250" y="184" width="150" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Filter 0 label" x="325" y="203.5" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="325" dy="0">All statuses</tspan>
+</text>
+<rect id="Filter 1 background" x="430" y="184" width="170" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Filter 1 label" x="515" y="203.5" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="515" dy="0">CorrelationId</tspan>
+</text>
+<rect id="Filter 2 background" x="610" y="184" width="150" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Filter 2 label" x="685" y="203.5" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="685" dy="0">EmittedBy</tspan>
+</text>
+<rect id="Filter 3 background" x="790" y="184" width="150" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Filter 3 label" x="865" y="203.5" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="865" dy="0">TriggerId</tspan>
+</text>
+<text id="Filter example" x="1360" y="198" fill="#C49AFF" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="end">
+<tspan x="1360" dy="0">EXAMPLE DATA • not a live query</tspan>
+</text>
+<rect id="Ledger panel frame" x="48" y="268" width="1344" height="294" rx="10" fill="#111C26" fill-opacity="1" stroke="#6CA8FF" stroke-width="1"/>
+<text id="Ledger panel title" x="66" y="298" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Job ledger • EXAMPLE DATA</tspan>
+</text>
+<rect id="Ledger table outer" x="72" y="330" width="1106" height="204" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<rect id="Ledger table header background" x="72" y="330" width="1106" height="32" rx="6" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 0" x="82" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="82" dy="0">JobId</tspan>
+</text>
+<rect id="Ledger table header divider 1" x="222" y="330" width="1" height="204" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 1" x="232" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="232" dy="0">CorrelationId</tspan>
+</text>
+<rect id="Ledger table header divider 2" x="412" y="330" width="1" height="204" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 2" x="422" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="422" dy="0">Status</tspan>
+</text>
+<rect id="Ledger table header divider 3" x="542" y="330" width="1" height="204" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 3" x="552" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="552" dy="0">EmittedBy</tspan>
+</text>
+<rect id="Ledger table header divider 4" x="722" y="330" width="1" height="204" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 4" x="732" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="732" dy="0">TriggerId</tspan>
+</text>
+<rect id="Ledger table header divider 5" x="942" y="330" width="1" height="204" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table header 5" x="952" y="348.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="952" dy="0">NextFireAtUtc</tspan>
+</text>
+<rect id="Ledger table row rule 0" x="72" y="362" width="1106" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-0" x="82" y="379.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1042</tspan>
+</text>
+<rect id="Ledger table cell divider 0-1" x="222" y="362" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-1" x="232" y="379.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="232" dy="0">corr_7f3a</tspan>
+</text>
+<rect id="Ledger table cell divider 0-2" x="412" y="362" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-2" x="422" y="379.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">3 Failed</tspan>
+</text>
+<rect id="Ledger table cell divider 0-3" x="542" y="362" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-3" x="552" y="379.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="552" dy="0">example-host</tspan>
+</text>
+<rect id="Ledger table cell divider 0-4" x="722" y="362" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-4" x="732" y="379.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="732" dy="0">nightly-batch</tspan>
+</text>
+<rect id="Ledger table cell divider 0-5" x="942" y="362" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 0-5" x="952" y="379.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="952" dy="0">2026-12-19 02:00Z</tspan>
+</text>
+<rect id="Ledger table row shade 1" x="73" y="405" width="1104" height="43" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Ledger table row rule 1" x="72" y="405" width="1106" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-0" x="82" y="422.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1041</tspan>
+</text>
+<rect id="Ledger table cell divider 1-1" x="222" y="405" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-1" x="232" y="422.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="232" dy="0">corr_91bc</tspan>
+</text>
+<rect id="Ledger table cell divider 1-2" x="412" y="405" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-2" x="422" y="422.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">1 Running</tspan>
+</text>
+<rect id="Ledger table cell divider 1-3" x="542" y="405" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-3" x="552" y="422.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="552" dy="0">example-host</tspan>
+</text>
+<rect id="Ledger table cell divider 1-4" x="722" y="405" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-4" x="732" y="422.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="732" dy="0">hourly-sync</tspan>
+</text>
+<rect id="Ledger table cell divider 1-5" x="942" y="405" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 1-5" x="952" y="422.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="952" dy="0">2026-12-19 03:00Z</tspan>
+</text>
+<rect id="Ledger table row rule 2" x="72" y="448" width="1106" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-0" x="82" y="465.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1039</tspan>
+</text>
+<rect id="Ledger table cell divider 2-1" x="222" y="448" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-1" x="232" y="465.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="232" dy="0">corr_22ad</tspan>
+</text>
+<rect id="Ledger table cell divider 2-2" x="412" y="448" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-2" x="422" y="465.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">0 Pending</tspan>
+</text>
+<rect id="Ledger table cell divider 2-3" x="542" y="448" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-3" x="552" y="465.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="552" dy="0">api-example</tspan>
+</text>
+<rect id="Ledger table cell divider 2-4" x="722" y="448" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-4" x="732" y="465.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="732" dy="0">manual</tspan>
+</text>
+<rect id="Ledger table cell divider 2-5" x="942" y="448" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 2-5" x="952" y="465.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="952" dy="0">n/a</tspan>
+</text>
+<rect id="Ledger table row shade 3" x="73" y="491" width="1104" height="43" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Ledger table row rule 3" x="72" y="491" width="1106" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-0" x="82" y="508.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1038</tspan>
+</text>
+<rect id="Ledger table cell divider 3-1" x="222" y="491" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-1" x="232" y="508.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="232" dy="0">corr_08ef</tspan>
+</text>
+<rect id="Ledger table cell divider 3-2" x="412" y="491" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-2" x="422" y="508.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">2 Success</tspan>
+</text>
+<rect id="Ledger table cell divider 3-3" x="542" y="491" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-3" x="552" y="508.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="552" dy="0">quartz-example</tspan>
+</text>
+<rect id="Ledger table cell divider 3-4" x="722" y="491" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-4" x="732" y="508.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="732" dy="0">five-second-debug</tspan>
+</text>
+<rect id="Ledger table cell divider 3-5" x="942" y="491" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Ledger table cell 3-5" x="952" y="508.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="952" dy="0">2026-12-19 03:05Z</tspan>
+</text>
+<rect id="Detail panel frame" x="48" y="586" width="840" height="340" rx="10" fill="#111C26" fill-opacity="1" stroke="#39D0D8" stroke-width="1"/>
+<text id="Detail panel title" x="66" y="616" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Evidence detail</tspan>
+</text>
+<text id="Field label 0" x="72" y="658.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="72" dy="0">CorrelationId</tspan>
+</text>
+<text id="Field value 0" x="72" y="681" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">corr_7f3a</tspan>
+</text>
+<text id="Field label 1" x="472" y="658.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="472" dy="0">EmittedBy</tspan>
+</text>
+<text id="Field value 1" x="472" y="681" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="472" dy="0">example-host</tspan>
+</text>
+<text id="Field label 2" x="72" y="718.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="72" dy="0">TriggerId</tspan>
+</text>
+<text id="Field value 2" x="72" y="741" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">nightly-batch</tspan>
+</text>
+<text id="Field label 3" x="472" y="718.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="472" dy="0">TriggerExpression</tspan>
+</text>
+<text id="Field value 3" x="472" y="741" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="472" dy="0">0 0 2 * * ?</tspan>
+</text>
+<text id="Field label 4" x="72" y="778.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="72" dy="0">NextFireAtUtc</tspan>
+</text>
+<text id="Field value 4" x="72" y="801" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">2026-12-19 02:00Z</tspan>
+</text>
+<text id="Field label 5" x="472" y="778.5" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="start">
+<tspan x="472" dy="0">LastOutcomeAtUtc</tspan>
+</text>
+<text id="Field value 5" x="472" y="801" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="472" dy="0">2026-12-19 01:00Z</tspan>
+</text>
+<rect id="Raw panel frame" x="912" y="586" width="480" height="340" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Raw panel title" x="930" y="616" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="930" dy="0">Raw message + action safety</tspan>
+</text>
+<text id="Raw message" x="936" y="660" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="936" dy="0">JobExecutionMessage</tspan>
+<tspan x="936" dy="15">k8s-job: example</tspan>
+<tspan x="936" dy="15">createdNew=false</tspan>
+<tspan x="936" dy="15">missing=true</tspan>
+</text>
+<text id="Raw caveat" x="936" y="763" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="936" dy="0">missing=true and createdNew=false are distinct evidence, not generic</tspan>
+<tspan x="936" dy="13.75">red/green states.</tspan>
+</text>
+<rect id="Delete button background" x="936" y="830" width="190" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#FF7B8A" stroke-width="1"/>
+<text id="Delete button label" x="1031" y="849.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1031" dy="0">Delete row</tspan>
+</text>
+<text id="Delete button proposed marker" x="1126" y="823.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1126" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Retry ledger button background" x="1142" y="830" width="226" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Retry ledger button label" x="1255" y="849.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1255" dy="0">Retry execution</tspan>
+</text>
+<text id="Retry ledger button proposed marker" x="1368" y="823.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1368" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Editable concept layers • generated SVG preview, not a Penpot screenshot • see README for sources and limits</tspan>
+</text>
+</svg>

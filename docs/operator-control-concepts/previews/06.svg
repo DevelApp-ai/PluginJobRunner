@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>06 Shared controls + action safety</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">06 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">06  Shared controls + action safety</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Use this action matrix on every alternative • disabled means no verified contract, not a hidden implementation</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Action panel frame" x="48" y="162" width="1344" height="414" rx="10" fill="#111C26" fill-opacity="1" stroke="#FF7B8A" stroke-width="1"/>
+<text id="Action panel title" x="66" y="192" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Action matrix</tspan>
+</text>
+<rect id="Action table outer" x="72" y="224" width="1296" height="290" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<rect id="Action table header background" x="72" y="224" width="1296" height="32" rx="6" fill="#294152" fill-opacity="1"/>
+<text id="Action table header 0" x="82" y="242.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="82" dy="0">Control</tspan>
+</text>
+<rect id="Action table header divider 1" x="292" y="224" width="1" height="290" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table header 1" x="302" y="242.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="302" dy="0">CURRENT contract</tspan>
+</text>
+<rect id="Action table header divider 2" x="552" y="224" width="1" height="290" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table header 2" x="562" y="242.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="562" dy="0">PROPOSED UI rule</tspan>
+</text>
+<rect id="Action table header divider 3" x="952" y="224" width="1" height="290" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table header 3" x="962" y="242.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="700" text-anchor="start">
+<tspan x="962" dy="0">Required evidence</tspan>
+</text>
+<rect id="Action table row rule 0" x="72" y="256" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 0-0" x="82" y="273.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Pause / resume</tspan>
+</text>
+<rect id="Action table cell divider 0-1" x="292" y="256" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 0-1" x="302" y="273.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Not verified</tspan>
+</text>
+<rect id="Action table cell divider 0-2" x="552" y="256" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 0-2" x="562" y="273.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Disabled until API exists</tspan>
+</text>
+<rect id="Action table cell divider 0-3" x="952" y="256" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 0-3" x="962" y="273.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Host and scheduler semantics</tspan>
+</text>
+<rect id="Action table row shade 1" x="73" y="299" width="1294" height="43" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Action table row rule 1" x="72" y="299" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 1-0" x="82" y="316.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Abort / cancel</tspan>
+</text>
+<rect id="Action table cell divider 1-1" x="292" y="299" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 1-1" x="302" y="316.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Cooperative token only</tspan>
+</text>
+<rect id="Action table cell divider 1-2" x="552" y="299" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 1-2" x="562" y="316.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Never claim end-to-end abort</tspan>
+</text>
+<rect id="Action table cell divider 1-3" x="952" y="299" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 1-3" x="962" y="316.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Plugin + K8s + ledger path</tspan>
+</text>
+<rect id="Action table row rule 2" x="72" y="342" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 2-0" x="82" y="359.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Retry</tspan>
+</text>
+<rect id="Action table cell divider 2-1" x="292" y="342" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 2-1" x="302" y="359.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Not verified</tspan>
+</text>
+<rect id="Action table cell divider 2-2" x="552" y="342" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 2-2" x="562" y="359.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Confirm new execution identity</tspan>
+</text>
+<rect id="Action table cell divider 2-3" x="952" y="342" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 2-3" x="962" y="359.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Idempotency and fire identity</tspan>
+</text>
+<rect id="Action table row shade 3" x="73" y="385" width="1294" height="43" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Action table row rule 3" x="72" y="385" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 3-0" x="82" y="402.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Delete row</tspan>
+</text>
+<rect id="Action table cell divider 3-1" x="292" y="385" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 3-1" x="302" y="402.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Row deletion exists</tspan>
+</text>
+<rect id="Action table cell divider 3-2" x="552" y="385" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 3-2" x="562" y="402.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Separate destructive action</tspan>
+</text>
+<rect id="Action table cell divider 3-3" x="952" y="385" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 3-3" x="962" y="402.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Never label as Abort</tspan>
+</text>
+<rect id="Action table row rule 4" x="72" y="428" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 4-0" x="82" y="445.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Schedule edit</tspan>
+</text>
+<rect id="Action table cell divider 4-1" x="292" y="428" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 4-1" x="302" y="445.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Not verified</tspan>
+</text>
+<rect id="Action table cell divider 4-2" x="552" y="428" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 4-2" x="562" y="445.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Disabled read-only concept</tspan>
+</text>
+<rect id="Action table cell divider 4-3" x="952" y="428" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 4-3" x="962" y="445.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Cron, zone, misfire, overlap</tspan>
+</text>
+<rect id="Action table row shade 5" x="73" y="471" width="1294" height="43" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Action table row rule 5" x="72" y="471" width="1296" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 5-0" x="82" y="488.8" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Plugin refresh / reset</tspan>
+</text>
+<rect id="Action table cell divider 5-1" x="292" y="471" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 5-1" x="302" y="488.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="302" dy="0">Admin source paths vary</tspan>
+</text>
+<rect id="Action table cell divider 5-2" x="552" y="471" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 5-2" x="562" y="488.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="562" dy="0">Confirm before/after</tspan>
+</text>
+<rect id="Action table cell divider 5-3" x="952" y="471" width="1" height="43" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Action table cell 5-3" x="962" y="488.8" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="9.8" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Allow-list and health evidence</tspan>
+</text>
+<rect id="Confirmation panel frame" x="48" y="600" width="640" height="326" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Confirmation panel title" x="66" y="630" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Confirmation pattern</tspan>
+</text>
+<ellipse id="Confirmation list bullet 0" cx="75.5" cy="671.5" rx="3.5" ry="3.5" fill="#F6C85F" fill-opacity="1"/>
+<text id="Confirmation list item 0" x="90" y="673.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">State the object and exact action in plain language.</tspan>
+</text>
+<ellipse id="Confirmation list bullet 1" cx="75.5" cy="699.5" rx="3.5" ry="3.5" fill="#F6C85F" fill-opacity="1"/>
+<text id="Confirmation list item 1" x="90" y="701.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Show correlation, trigger and fire identity before retry.</tspan>
+</text>
+<ellipse id="Confirmation list bullet 2" cx="75.5" cy="727.5" rx="3.5" ry="3.5" fill="#F6C85F" fill-opacity="1"/>
+<text id="Confirmation list item 2" x="90" y="729.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Require explicit confirmation for destructive or admin actions.</tspan>
+</text>
+<ellipse id="Confirmation list bullet 3" cx="75.5" cy="755.5" rx="3.5" ry="3.5" fill="#F6C85F" fill-opacity="1"/>
+<text id="Confirmation list item 3" x="90" y="757.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Return before/after evidence and keep failures visible.</tspan>
+</text>
+<rect id="Confirm button background" x="72" y="856" width="250" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Confirm button label" x="197" y="875.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="197" dy="0">Confirm action</tspan>
+</text>
+<text id="Confirm button proposed marker" x="322" y="849.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="322" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Cancel button background" x="340" y="856" width="250" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Cancel button label" x="465" y="875.5" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="465" dy="0">Cancel</tspan>
+</text>
+<rect id="Contract panel frame" x="712" y="600" width="680" height="326" rx="10" fill="#111C26" fill-opacity="1" stroke="#4AD7A0" stroke-width="1"/>
+<text id="Contract panel title" x="730" y="630" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="730" dy="0">Definition of done for a real control</tspan>
+</text>
+<ellipse id="Contract list bullet 0" cx="739.5" cy="671.5" rx="3.5" ry="3.5" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Contract list item 0" x="754" y="673.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="754" dy="0">Document the endpoint or host contract and authorization.</tspan>
+</text>
+<ellipse id="Contract list bullet 1" cx="739.5" cy="699.5" rx="3.5" ry="3.5" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Contract list item 1" x="754" y="701.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="754" dy="0">Define status transitions and duration ownership.</tspan>
+</text>
+<ellipse id="Contract list bullet 2" cx="739.5" cy="727.5" rx="3.5" ry="3.5" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Contract list item 2" x="754" y="729.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="754" dy="0">Define idempotency, cancellation and Kubernetes behavior.</tspan>
+</text>
+<ellipse id="Contract list bullet 3" cx="739.5" cy="755.5" rx="3.5" ry="3.5" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Contract list item 3" x="754" y="757.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="754" dy="0">Add audit evidence and negative-path tests before enabling.</tspan>
+</text>
+<ellipse id="Contract list bullet 4" cx="739.5" cy="783.5" rx="3.5" ry="3.5" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Contract list item 4" x="754" y="785.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="754" dy="0">Keep CURRENT and PROPOSED badges visually distinct.</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Shared safety controls • proposed actions stay disabled until verified • generated preview, not a Penpot screenshot</tspan>
+</text>
+</svg>

@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "audit": "independent-final-pack-and-base64",
+  "packFile": "pluginjobrunner-operator-control-concepts-pack.zip",
+  "packSha256": "3e21412633fca02388621a0d97c1a2a1aae380d73508b1fd8acb155772e20cd5",
+  "nativeFile": "pluginjobrunner-operator-control-concepts.penpot",
+  "nativeSha256": "1db22dbbd5ad01908b0541d99a9dd0009b48d54c676414ec192c9427882fe694",
+  "checksPassed": 49,
+  "checksFailed": 0,
+  "failures": [],
+  "packEntries": 15,
+  "manifestMemberHashesVerified": 14,
+  "members": [
+    {
+      "path": "archive-audit.json",
+      "bytes": 2931,
+      "sha256": "d2a39089e865aefbdf5b7817ceea7a892d47a944e203fda835d9a9ed0ba5048f"
+    },
+    {
+      "path": "archive-audit.md",
+      "bytes": 1029,
+      "sha256": "74e5ba8bc746f96ef265d8e372d56e91d979095c10afa2f85e79a3b0094c9134"
+    },
+    {
+      "path": "pluginjobrunner-operator-control-concepts-README.md",
+      "bytes": 12541,
+      "sha256": "c0b5d9f15d6482f8d0159814f67032d810757888483cd2b4774e7d4baee63cec"
+    },
+    {
+      "path": "pluginjobrunner-operator-control-concepts.penpot",
+      "bytes": 529522,
+      "sha256": "1db22dbbd5ad01908b0541d99a9dd0009b48d54c676414ec192c9427882fe694"
+    },
+    {
+      "path": "preview.html",
+      "bytes": 2789,
+      "sha256": "df602b47b992c5c89a808e4a4aaaa0f9eba39b817841b2fd22e4be6dade2242a"
+    },
+    {
+      "path": "previews/00.svg",
+      "bytes": 16168,
+      "sha256": "10a4e7a1a6b66b5c3fa08cd6b7c6d4849241d74d2552fc292e423ba100e2fb70"
+    },
+    {
+      "path": "previews/01.svg",
+      "bytes": 17654,
+      "sha256": "e9da46d4fe88d8c99b030f9b49fa1042da2d040138af56a47967ef884b00dc0f"
+    },
+    {
+      "path": "previews/02.svg",
+      "bytes": 20765,
+      "sha256": "d093aa88d184b69c8ba21b387329d22bfdf3c74b1beb1bef0a656060f3f109ee"
+    },
+    {
+      "path": "previews/03.svg",
+      "bytes": 15282,
+      "sha256": "fcc839977234c666eddcb574d0724cd285583aa446ff2fafe6b88325ad8f209e"
+    },
+    {
+      "path": "previews/04.svg",
+      "bytes": 11451,
+      "sha256": "fa4b0a7f081eda2bd39ad83a75e655e7e8e1ecd08f4db9f1eb84b85a2de36386"
+    },
+    {
+      "path": "previews/05.svg",
+      "bytes": 17199,
+      "sha256": "edf5dc09bd7f58c385fb2dc70a93f534a19ebe0221b0ecced96c682456924a37"
+    },
+    {
+      "path": "previews/06.svg",
+      "bytes": 18428,
+      "sha256": "801d9fd5c4f8001314c62f1bdd6e2764be68458615283138fc9f50f305916c79"
+    },
+    {
+      "path": "validation-report.json",
+      "bytes": 2521,
+      "sha256": "d6afeb17fe728bf8581b0ef58ffe21bf98db112c372f06975ea4db2371180019"
+    },
+    {
+      "path": "validation-report.md",
+      "bytes": 1071,
+      "sha256": "8729bfbda54fd3059c0a93a2c419ee8839584d4ce0ce44b82f45dab9972369d7"
+    }
+  ],
+  "base64Members": [
+    {
+      "path": "pluginjobrunner-operator-control-concepts.penpot.base64",
+      "bytes": 715322,
+      "sha256": "cbd90d5d6a2558309e5f18050be9e0ea7cebeef91a6a112f4f8f47784a79d0d4",
+      "decodedBytes": 529522,
+      "decodedSha256": "1db22dbbd5ad01908b0541d99a9dd0009b48d54c676414ec192c9427882fe694"
+    },
+    {
+      "path": "pluginjobrunner-operator-control-concepts-pack.zip.base64",
+      "bytes": 528881,
+      "sha256": "c8aa360c3e6d9312c446453f1182687eeaf1bd7dd0a3db06b9da2477913e757b",
+      "decodedBytes": 391507,
+      "decodedSha256": "3e21412633fca02388621a0d97c1a2a1aae380d73508b1fd8acb155772e20cd5"
+    }
+  ],
+  "scope": "Actual pack CRC, exact members, every manifest hash, native identity, SVG XML, README labels and limits, report hashes, and exact base64 decode bytes.",
+  "limitations": [
+    "Raw binaries are omitted from the PR tree; base64 siblings plus decode_binaries.py are committed by explicit delivery choice.",
+    "Delivery audit is outside the pack to avoid self-referential hashes.",
+    "No official @penpot/library execution, Penpot import or Penpot visual rendering was performed."
+  ]
+}

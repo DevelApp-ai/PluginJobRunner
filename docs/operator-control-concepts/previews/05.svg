@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>05 E Plugin runtime + security catalog</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">05 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">E  Plugin runtime + security catalog</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Separate administration from operator execution • configuration can override the displayed defaults</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Default 0 frame" x="48" y="162" width="416" height="126" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<rect id="Default badge 0 background" x="66" y="180" width="170" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Default badge 0 label" x="151" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="151" dy="0">SIGNATURES</tspan>
+</text>
+<text id="Default value 0" x="66" y="238" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Not required by default</tspan>
+</text>
+<text id="Default note 0" x="66" y="264.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="66" dy="0">Check effective configuration</tspan>
+</text>
+<rect id="Default 1 frame" x="496" y="162" width="416" height="126" rx="10" fill="#111C26" fill-opacity="1" stroke="#39D0D8" stroke-width="1"/>
+<rect id="Default badge 1 background" x="514" y="180" width="170" height="26" rx="6" fill="#39D0D8" fill-opacity="1"/>
+<text id="Default badge 1 label" x="599" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="599" dy="0">ASSEMBLY CAP</tspan>
+</text>
+<text id="Default value 1" x="514" y="238" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">
+<tspan x="514" dy="0">10 MiB default</tspan>
+</text>
+<text id="Default note 1" x="514" y="264.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="514" dy="0">Check effective configuration</tspan>
+</text>
+<rect id="Default 2 frame" x="944" y="162" width="416" height="126" rx="10" fill="#111C26" fill-opacity="1" stroke="#6CA8FF" stroke-width="1"/>
+<rect id="Default badge 2 background" x="962" y="180" width="170" height="26" rx="6" fill="#6CA8FF" fill-opacity="1"/>
+<text id="Default badge 2 label" x="1047" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1047" dy="0">FILE TYPE</tspan>
+</text>
+<text id="Default value 2" x="962" y="238" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">
+<tspan x="962" dy="0">.dll only by default</tspan>
+</text>
+<text id="Default note 2" x="962" y="264.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Check effective configuration</tspan>
+</text>
+<rect id="Catalog panel frame" x="48" y="312" width="880" height="430" rx="10" fill="#111C26" fill-opacity="1" stroke="#4AD7A0" stroke-width="1"/>
+<text id="Catalog panel title" x="66" y="342" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Plugin catalog • EXAMPLE DATA</tspan>
+</text>
+<rect id="Catalog table outer" x="72" y="374" width="810" height="258" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<rect id="Catalog table header background" x="72" y="374" width="810" height="34" rx="6" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table header 0" x="82" y="393.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="82" dy="0">Plugin</tspan>
+</text>
+<rect id="Catalog table header divider 1" x="262" y="374" width="1" height="258" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table header 1" x="272" y="393.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="272" dy="0">State</tspan>
+</text>
+<rect id="Catalog table header divider 2" x="412" y="374" width="1" height="258" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table header 2" x="422" y="393.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="422" dy="0">Evidence</tspan>
+</text>
+<rect id="Catalog table header divider 3" x="572" y="374" width="1" height="258" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table header 3" x="582" y="393.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="582" dy="0">Action context</tspan>
+</text>
+<rect id="Catalog table row rule 0" x="72" y="408" width="810" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 0-0" x="82" y="426.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">HelloWorld</tspan>
+</text>
+<rect id="Catalog table cell divider 0-1" x="262" y="408" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 0-1" x="272" y="426.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">loaded</tspan>
+</text>
+<rect id="Catalog table cell divider 0-2" x="412" y="408" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 0-2" x="422" y="426.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">debug job</tspan>
+</text>
+<rect id="Catalog table cell divider 0-3" x="572" y="408" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 0-3" x="582" y="426.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="582" dy="0">logs every five seconds</tspan>
+</text>
+<rect id="Catalog table row shade 1" x="73" y="464" width="808" height="56" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Catalog table row rule 1" x="72" y="464" width="810" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 1-0" x="82" y="482.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">MergeSort</tspan>
+</text>
+<rect id="Catalog table cell divider 1-1" x="262" y="464" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 1-1" x="272" y="482.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">loaded</tspan>
+</text>
+<rect id="Catalog table cell divider 1-2" x="412" y="464" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 1-2" x="422" y="482.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">sample executor</tspan>
+</text>
+<rect id="Catalog table cell divider 1-3" x="572" y="464" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 1-3" x="582" y="482.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="582" dy="0">inline execution example</tspan>
+</text>
+<rect id="Catalog table row rule 2" x="72" y="520" width="810" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 2-0" x="82" y="538.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Rejected.dll</tspan>
+</text>
+<rect id="Catalog table cell divider 2-1" x="262" y="520" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 2-1" x="272" y="538.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">rejected</tspan>
+</text>
+<rect id="Catalog table cell divider 2-2" x="412" y="520" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 2-2" x="422" y="538.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">validation failure</tspan>
+</text>
+<rect id="Catalog table cell divider 2-3" x="572" y="520" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 2-3" x="582" y="538.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="582" dy="0">show file and reason</tspan>
+</text>
+<rect id="Catalog table row shade 3" x="73" y="576" width="808" height="56" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Catalog table row rule 3" x="72" y="576" width="810" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 3-0" x="82" y="594.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">Circuit example</tspan>
+</text>
+<rect id="Catalog table cell divider 3-1" x="262" y="576" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 3-1" x="272" y="594.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">open</tspan>
+</text>
+<rect id="Catalog table cell divider 3-2" x="412" y="576" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 3-2" x="422" y="594.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="422" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Catalog table cell divider 3-3" x="572" y="576" width="1" height="56" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Catalog table cell 3-3" x="582" y="594.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="582" dy="0">reset needs confirmation</tspan>
+</text>
+<text id="Catalog caveat" x="72" y="693.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Startup seeding allows discovered plugins into factories. Bulk refresh cannot fill a still-empty allow-list; show that caveat before</tspan>
+<tspan x="72" dy="14.375">refresh.</tspan>
+</text>
+<rect id="Admin panel frame" x="952" y="312" width="440" height="430" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Admin panel title" x="970" y="342" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="970" dy="0">Admin + health evidence</tspan>
+</text>
+<text id="Admin health" x="976" y="386" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="976" dy="0">Rejected staged plugins can yield HTTP 200 with a Degraded</tspan>
+<tspan x="976" dy="15">liveness body naming rejected files.</tspan>
+</text>
+<rect id="Degraded badge background" x="976" y="446" width="200" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Degraded badge label" x="1076" y="461.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1076" dy="0">DEGRADED BODY</tspan>
+</text>
+<rect id="Refresh button background" x="976" y="500" width="392" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Refresh button label" x="1172" y="519.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1172" dy="0">Refresh plugins</tspan>
+</text>
+<text id="Refresh button proposed marker" x="1368" y="493.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1368" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Reset button background" x="976" y="548" width="392" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Reset button label" x="1172" y="567.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1172" dy="0">Reset circuit</tspan>
+</text>
+<text id="Reset button proposed marker" x="1368" y="541.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1368" dy="0">PROPOSED</tspan>
+</text>
+<text id="Admin safety" x="976" y="617.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="976" dy="0">PROPOSED actions require confirmation and before/after</tspan>
+<tspan x="976" dy="14.375">evidence. Rejected-plugin details stay visible until reload</tspan>
+<tspan x="976" dy="14.375">proves clearance.</tspan>
+</text>
+<text id="Admin current" x="976" y="705" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="976" dy="0">CURRENT: validation, seeding and health source paths are</tspan>
+<tspan x="976" dy="13.75">documented in README.</tspan>
+</text>
+<rect id="Plugin foot panel frame" x="48" y="766" width="1344" height="160" rx="10" fill="#111C26" fill-opacity="1" stroke="#FF7B8A" stroke-width="1"/>
+<text id="Plugin foot panel title" x="66" y="796" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Security rule</tspan>
+</text>
+<text id="Plugin foot text" x="72" y="841" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Do not turn a catalog badge into proof of safety. Signatures, assembly size, allowed extensions, allow-list state and loader health are separate checks with configuration overrides.</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Editable concept layers • generated SVG preview, not a Penpot screenshot • see README for sources and limits</tspan>
+</text>
+</svg>

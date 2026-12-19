@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "audit": "independent-actual-native-zip",
+  "nativeFile": "pluginjobrunner-operator-control-concepts.penpot",
+  "nativeSha256": "1db22dbbd5ad01908b0541d99a9dd0009b48d54c676414ec192c9427882fe694",
+  "formatReference": "penpot/penpot@55fb8c46fcb3a5d496538fb14433e854468fbf5a",
+  "checksPassed": 25394,
+  "checksFailed": 0,
+  "failures": [],
+  "entries": 650,
+  "shapeEntriesIncludingRootsBoards": 641,
+  "editableChildLayers": 627,
+  "textLayers": 341,
+  "largestEntryBytes": 5209,
+  "totalTextBytes": 650324,
+  "importLimits": {
+    "maxZipEntries": 500000,
+    "maxTextEntryBytes": 20971520,
+    "maxTextTotalBytes": 524288000,
+    "maxBinaryEntryBytes": 104857600
+  },
+  "pages": [
+    {
+      "id": "be040c7f-92c1-54eb-a368-c5a74980493e",
+      "name": "00 Comparison + evidence model",
+      "shapesIncludingRootBoard": 89,
+      "editableChildLayers": 87,
+      "textLayers": 46,
+      "textCollisions": []
+    },
+    {
+      "id": "7f413776-8cf2-5439-91de-f40c376c0f5c",
+      "name": "01 A Operator cockpit",
+      "shapesIncludingRootBoard": 97,
+      "editableChildLayers": 95,
+      "textLayers": 52,
+      "textCollisions": []
+    },
+    {
+      "id": "33e31b87-7d75-51f9-b013-c65b331685e0",
+      "name": "02 B Job ledger + evidence detail",
+      "shapesIncludingRootBoard": 115,
+      "editableChildLayers": 113,
+      "textLayers": 65,
+      "textCollisions": []
+    },
+    {
+      "id": "92ca355f-64b4-5ebb-9979-dc58ef58db5a",
+      "name": "03 C Schedule observer + editor concept",
+      "shapesIncludingRootBoard": 83,
+      "editableChildLayers": 81,
+      "textLayers": 45,
+      "textCollisions": []
+    },
+    {
+      "id": "77e4b5ce-d586-58d0-9fbb-4bb747fd60e7",
+      "name": "04 D Execution topology",
+      "shapesIncludingRootBoard": 61,
+      "editableChildLayers": 59,
+      "textLayers": 32,
+      "textCollisions": []
+    },
+    {
+      "id": "820c296b-215a-581f-8e0c-33d7567e81dd",
+      "name": "05 E Plugin runtime + security catalog",
+      "shapesIncludingRootBoard": 92,
+      "editableChildLayers": 90,
+      "textLayers": 50,
+      "textCollisions": []
+    },
+    {
+      "id": "6241618f-c923-59d2-9d24-2c15ddedc88c",
+      "name": "06 Shared controls + action safety",
+      "shapesIncludingRootBoard": 104,
+      "editableChildLayers": 102,
+      "textLayers": 51,
+      "textCollisions": []
+    }
+  ],
+  "staticSchemaNotes": [
+    "Required base and geometry keys checked for every emitted shape.",
+    "Frame, rect, circle and text attributes checked for the implemented subset.",
+    "All layout and layout-child attributes are optional in the referenced schema; none are emitted.",
+    "This is not execution of official Malli schemas or @penpot/library."
+  ],
+  "limitations": [
+    "No official @penpot/library execution.",
+    "No actual Penpot import.",
+    "No Penpot rendering or visual inspection.",
+    "Generated SVGs are not Penpot screenshots."
+  ]
+}
