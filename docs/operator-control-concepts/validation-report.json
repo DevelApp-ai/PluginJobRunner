@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "repository": "DevelApp-ai/PluginJobRunner",
+  "baseline": "29e528f1f478563f1fb2d212ca164005065ab94b",
+  "regenerated": true,
+  "nativeFile": "pluginjobrunner-operator-control-concepts.penpot",
+  "nativeSha256": "1db22dbbd5ad01908b0541d99a9dd0009b48d54c676414ec192c9427882fe694",
+  "checksPassed": 14505,
+  "checksFailed": 0,
+  "failures": [],
+  "pages": [
+    {
+      "id": "be040c7f-92c1-54eb-a368-c5a74980493e",
+      "name": "00 Comparison + evidence model",
+      "layers": 87,
+      "textLayers": 46,
+      "textCollisions": []
+    },
+    {
+      "id": "7f413776-8cf2-5439-91de-f40c376c0f5c",
+      "name": "01 A Operator cockpit",
+      "layers": 95,
+      "textLayers": 52,
+      "textCollisions": []
+    },
+    {
+      "id": "33e31b87-7d75-51f9-b013-c65b331685e0",
+      "name": "02 B Job ledger + evidence detail",
+      "layers": 113,
+      "textLayers": 65,
+      "textCollisions": []
+    },
+    {
+      "id": "92ca355f-64b4-5ebb-9979-dc58ef58db5a",
+      "name": "03 C Schedule observer + editor concept",
+      "layers": 81,
+      "textLayers": 45,
+      "textCollisions": []
+    },
+    {
+      "id": "77e4b5ce-d586-58d0-9fbb-4bb747fd60e7",
+      "name": "04 D Execution topology",
+      "layers": 59,
+      "textLayers": 32,
+      "textCollisions": []
+    },
+    {
+      "id": "820c296b-215a-581f-8e0c-33d7567e81dd",
+      "name": "05 E Plugin runtime + security catalog",
+      "layers": 90,
+      "textLayers": 50,
+      "textCollisions": []
+    },
+    {
+      "id": "6241618f-c923-59d2-9d24-2c15ddedc88c",
+      "name": "06 Shared controls + action safety",
+      "layers": 102,
+      "textLayers": 51,
+      "textCollisions": []
+    }
+  ],
+  "export": {
+    "entries": 650,
+    "shapeEntries": 641,
+    "migrationCount": 88,
+    "fileId": "c4900eb1-e512-57fe-b82c-1b0e03de1705",
+    "generatedBy": "vibe-scene-builder/0.4.0; format-reference=penpot-library/1.3.0; repo=PluginJobRunner@29e528f; regenerated=2026-12-19; delivery=base64-pr"
+  },
+  "importLimits": {
+    "maxZipEntries": 500000,
+    "maxTextEntryBytes": 20971520,
+    "maxTextTotalBytes": 524288000,
+    "maxBinaryEntryBytes": 104857600
+  },
+  "limitations": [
+    "Official @penpot/library was not executed.",
+    "The native file was not imported into Penpot.",
+    "Penpot rendering was not visually inspected.",
+    "SVG files are generated previews, not Penpot screenshots.",
+    "Validation covers the implemented schema subset and scene/layout invariants, not every Penpot schema or runtime behavior."
+  ]
+}

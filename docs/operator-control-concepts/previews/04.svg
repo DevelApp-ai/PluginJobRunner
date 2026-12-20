@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>04 D Execution topology</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">04 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">D  Execution topology</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">In-process execution and Kubernetes workloads have different lifecycles • reconcile instead of flattening them</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Topology panel frame" x="48" y="162" width="1344" height="424" rx="10" fill="#111C26" fill-opacity="1" stroke="#C49AFF" stroke-width="1"/>
+<text id="Topology panel title" x="66" y="192" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Two execution paths • CURRENT evidence</tspan>
+</text>
+<rect id="Inline lane frame" x="72" y="224" width="630" height="316" rx="10" fill="#162330" fill-opacity="1" stroke="#6CA8FF" stroke-width="1"/>
+<text id="Inline lane title" x="90" y="254" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="90" dy="0">IN-PROCESS / INLINE</tspan>
+</text>
+<ellipse id="Inline list bullet 0" cx="99.5" cy="295.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Inline list item 0" x="114" y="297.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="114" dy="0">POST api/Jobs/execute saves a message and executes inline.</tspan>
+</text>
+<ellipse id="Inline list bullet 1" cx="99.5" cy="323.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Inline list item 1" x="114" y="325.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="114" dy="0">Reviewed path does not visibly maintain status or duration.</tspan>
+</text>
+<ellipse id="Inline list bullet 2" cx="99.5" cy="351.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Inline list item 2" x="114" y="353.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="114" dy="0">execute-async is not a durable queued-job API.</tspan>
+</text>
+<ellipse id="Inline list bullet 3" cx="99.5" cy="379.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Inline list item 3" x="114" y="381.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="114" dy="0">Cooperative CancellationToken is not proof of end-to-end abort.</tspan>
+</text>
+<rect id="K8s lane frame" x="726" y="224" width="642" height="316" rx="10" fill="#162330" fill-opacity="1" stroke="#C49AFF" stroke-width="1"/>
+<text id="K8s lane title" x="744" y="254" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="744" dy="0">KUBERNETES / DEFAULT-OFF</tspan>
+</text>
+<ellipse id="K8s list bullet 0" cx="753.5" cy="295.5" rx="3.5" ry="3.5" fill="#C49AFF" fill-opacity="1"/>
+<text id="K8s list item 0" x="768" y="297.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="768" dy="0">Image is required when the feature is enabled.</tspan>
+</text>
+<ellipse id="K8s list bullet 1" cx="753.5" cy="323.5" rx="3.5" ry="3.5" fill="#C49AFF" fill-opacity="1"/>
+<text id="K8s list item 1" x="768" y="325.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="768" dy="0">Names derive from workload + trigger + scheduled fire time.</tspan>
+</text>
+<ellipse id="K8s list bullet 2" cx="753.5" cy="351.5" rx="3.5" ry="3.5" fill="#C49AFF" fill-opacity="1"/>
+<text id="K8s list item 2" x="768" y="353.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="768" dy="0">Polling 15s • TTL 3600s • backoffLimit 2 (defaults).</tspan>
+</text>
+<ellipse id="K8s list bullet 3" cx="753.5" cy="379.5" rx="3.5" ry="3.5" fill="#C49AFF" fill-opacity="1"/>
+<text id="K8s list item 3" x="768" y="381.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="768" dy="0">createdNew=false and missing=true stay distinct evidence.</tspan>
+</text>
+<rect id="Topology connector" x="702" y="366" width="24" height="4" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Topology connector label" x="720" y="562" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10" font-weight="400" text-anchor="middle">
+<tspan x="720" dy="0">reconcile between paths</tspan>
+</text>
+<rect id="Reconciliation panel frame" x="48" y="610" width="840" height="316" rx="10" fill="#111C26" fill-opacity="1" stroke="#39D0D8" stroke-width="1"/>
+<text id="Reconciliation panel title" x="66" y="640" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">PROPOSED reconciliation drawer</tspan>
+</text>
+<ellipse id="Reconciliation list bullet 0" cx="75.5" cy="681.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Reconciliation list item 0" x="90" y="683.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Match correlation, trigger and scheduled fire identity before comparing outcomes.</tspan>
+</text>
+<ellipse id="Reconciliation list bullet 1" cx="75.5" cy="709.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Reconciliation list item 1" x="90" y="711.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Show emitter, workload, Kubernetes Job name and raw terminal reason together.</tspan>
+</text>
+<ellipse id="Reconciliation list bullet 2" cx="75.5" cy="737.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Reconciliation list item 2" x="90" y="739.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Never silently reuse a Kubernetes fire identity during retry.</tspan>
+</text>
+<ellipse id="Reconciliation list bullet 3" cx="75.5" cy="765.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Reconciliation list item 3" x="90" y="767.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="90" dy="0">Log-only emit failures remain visible as missing ledger evidence.</tspan>
+</text>
+<rect id="Evidence panel frame" x="912" y="610" width="480" height="316" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Evidence panel title" x="930" y="640" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="930" dy="0">Evidence badges</tspan>
+</text>
+<rect id="Created badge background" x="936" y="674" width="210" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Created badge label" x="1041" y="689.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1041" dy="0">createdNew=false</tspan>
+</text>
+<rect id="Missing badge background" x="1162" y="674" width="190" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Missing badge label" x="1257" y="689.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1257" dy="0">missing=true</tspan>
+</text>
+<rect id="Terminal badge background" x="936" y="714" width="190" height="26" rx="6" fill="#6CA8FF" fill-opacity="1"/>
+<text id="Terminal badge label" x="1031" y="729.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1031" dy="0">terminal reason</tspan>
+</text>
+<rect id="Restart badge background" x="1142" y="714" width="170" height="26" rx="6" fill="#FF7B8A" fill-opacity="1"/>
+<text id="Restart badge label" x="1227" y="729.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1227" dy="0">restarts</tspan>
+</text>
+<text id="Evidence note" x="936" y="785.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="936" dy="0">These are evidence fields, not automatic Failed transitions. Emit</tspan>
+<tspan x="936" dy="14.375">exceptions may be logged and swallowed.</tspan>
+</text>
+<text id="Evidence current" x="936" y="861" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="936" dy="0">CURRENT source behavior • PROPOSED drawer interaction</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Editable concept layers • generated SVG preview, not a Penpot screenshot • see README for sources and limits</tspan>
+</text>
+</svg>

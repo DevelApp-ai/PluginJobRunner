@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>03 C Schedule observer + editor concept</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">03 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">C  Schedule observer + editor concept</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Quartz registrations are separate from ledger rows • editing is a PROPOSED contract, not a current API</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Schedule panel frame" x="48" y="162" width="600" height="446" rx="10" fill="#111C26" fill-opacity="1" stroke="#6CA8FF" stroke-width="1"/>
+<text id="Schedule panel title" x="66" y="192" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Registered schedules • EXAMPLE DATA</tspan>
+</text>
+<rect id="Schedule table outer" x="72" y="224" width="550" height="220" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<rect id="Schedule table header background" x="72" y="224" width="550" height="34" rx="6" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table header 0" x="82" y="243.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="82" dy="0">Trigger</tspan>
+</text>
+<rect id="Schedule table header divider 1" x="262" y="224" width="1" height="220" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table header 1" x="272" y="243.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="272" dy="0">Expression</tspan>
+</text>
+<rect id="Schedule table header divider 2" x="432" y="224" width="1" height="220" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table header 2" x="442" y="243.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="442" dy="0">Next fire</tspan>
+</text>
+<rect id="Schedule table row rule 0" x="72" y="258" width="550" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 0-0" x="82" y="276.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">nightly-batch</tspan>
+</text>
+<rect id="Schedule table cell divider 0-1" x="262" y="258" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 0-1" x="272" y="276.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">0 0 2 * * ?</tspan>
+</text>
+<rect id="Schedule table cell divider 0-2" x="432" y="258" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 0-2" x="442" y="276.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="442" dy="0">02:00Z</tspan>
+</text>
+<rect id="Schedule table row shade 1" x="73" y="320" width="548" height="62" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Schedule table row rule 1" x="72" y="320" width="550" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 1-0" x="82" y="338.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">hourly-sync</tspan>
+</text>
+<rect id="Schedule table cell divider 1-1" x="262" y="320" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 1-1" x="272" y="338.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">0 0 * * * ?</tspan>
+</text>
+<rect id="Schedule table cell divider 1-2" x="432" y="320" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 1-2" x="442" y="338.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="442" dy="0">03:00Z</tspan>
+</text>
+<rect id="Schedule table row rule 2" x="72" y="382" width="550" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 2-0" x="82" y="400.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">five-second-debug</tspan>
+</text>
+<rect id="Schedule table cell divider 2-1" x="262" y="382" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 2-1" x="272" y="400.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="272" dy="0">*/5 * * * * ?</tspan>
+</text>
+<rect id="Schedule table cell divider 2-2" x="432" y="382" width="1" height="62" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Schedule table cell 2-2" x="442" y="400.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="442" dy="0">03:05Z</tspan>
+</text>
+<text id="Schedule debug note" x="72" y="489.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">The debug HelloWorldJob logs every five seconds without writing a Job row. Do not</tspan>
+<tspan x="72" dy="14.375">invent a ledger entry for it.</tspan>
+</text>
+<text id="Schedule api note" x="72" y="559.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">No schedule-management API was verified in the reviewed source.</tspan>
+</text>
+<rect id="Next fire panel frame" x="672" y="162" width="720" height="446" rx="10" fill="#111C26" fill-opacity="1" stroke="#39D0D8" stroke-width="1"/>
+<text id="Next fire panel title" x="690" y="192" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="690" dy="0">Next-fire explanation • read-only</tspan>
+</text>
+<text id="Next fire value" x="696" y="248" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start">
+<tspan x="696" dy="0">2026-12-19 02:00:00Z</tspan>
+</text>
+<text id="Next fire zone" x="696" y="280" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="696" dy="0">Timezone and misfire policy must be explicit before editing is allowed.</tspan>
+</text>
+<rect id="Timeline line" x="720" y="346" width="600" height="4" rx="0" fill="#294152" fill-opacity="1"/>
+<ellipse id="Timeline dot 0" cx="730" cy="348" rx="10" ry="10" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Timeline label 0" x="730" y="385" fill="#4AD7A0" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+<tspan x="730" dy="0">Now</tspan>
+</text>
+<ellipse id="Timeline dot 1" cx="1030" cy="348" rx="10" ry="10" fill="#39D0D8" fill-opacity="1"/>
+<text id="Timeline label 1" x="1030" y="385" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+<tspan x="1030" dy="0">Next fire</tspan>
+</text>
+<ellipse id="Timeline dot 2" cx="1330" cy="348" rx="10" ry="10" fill="#6CA8FF" fill-opacity="1"/>
+<text id="Timeline label 2" x="1330" y="385" fill="#6CA8FF" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+<tspan x="1330" dy="0">Following</tspan>
+</text>
+<text id="Timeline explanation" x="696" y="454" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="696" dy="0">CURRENT: Quartz can calculate schedule evidence. PROPOSED: expose the explanation in the operator UI</tspan>
+<tspan x="696" dy="15">without implying a new execution queue.</tspan>
+</text>
+<rect id="Schedule readonly badge background" x="696" y="536" width="250" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Schedule readonly badge label" x="821" y="551.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="821" dy="0">READ-ONLY CURRENT VIEW</tspan>
+</text>
+<rect id="Editor panel frame" x="48" y="632" width="600" height="294" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Editor panel title" x="66" y="662" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Editor concept • disabled until API exists</tspan>
+</text>
+<text id="Editor label 0" x="72" y="705" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Cron expression</tspan>
+</text>
+<rect id="Editor input 0" x="250" y="691" width="350" height="30" rx="5" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Editor value 0" x="262" y="708" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="262" dy="0">PROPOSED / not editable</tspan>
+</text>
+<text id="Editor label 1" x="72" y="753" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Timezone</tspan>
+</text>
+<rect id="Editor input 1" x="250" y="739" width="350" height="30" rx="5" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Editor value 1" x="262" y="756" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="262" dy="0">PROPOSED / not editable</tspan>
+</text>
+<text id="Editor label 2" x="72" y="801" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Misfire policy</tspan>
+</text>
+<rect id="Editor input 2" x="250" y="787" width="350" height="30" rx="5" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Editor value 2" x="262" y="804" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="262" dy="0">PROPOSED / not editable</tspan>
+</text>
+<text id="Editor label 3" x="72" y="849" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Overlap policy</tspan>
+</text>
+<rect id="Editor input 3" x="250" y="835" width="350" height="30" rx="5" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Editor value 3" x="262" y="852" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="262" dy="0">PROPOSED / not editable</tspan>
+</text>
+<rect id="Policy panel frame" x="672" y="632" width="720" height="294" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Policy panel title" x="690" y="662" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="690" dy="0">Required editing contract</tspan>
+</text>
+<ellipse id="Policy list bullet 0" cx="699.5" cy="703.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Policy list item 0" x="714" y="705.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="714" dy="0">Validate cron and timezone explicitly.</tspan>
+</text>
+<ellipse id="Policy list bullet 1" cx="699.5" cy="731.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Policy list item 1" x="714" y="733.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="714" dy="0">Define misfire and overlap behavior; no backfire burst is implied.</tspan>
+</text>
+<ellipse id="Policy list bullet 2" cx="699.5" cy="759.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Policy list item 2" x="714" y="761.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="714" dy="0">Require a new API and audit evidence before enabling save.</tspan>
+</text>
+<ellipse id="Policy list bullet 3" cx="699.5" cy="787.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Policy list item 3" x="714" y="789.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="714" dy="0">Keep schedule identity separate from Job row identity.</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Editable concept layers • generated SVG preview, not a Penpot screenshot • see README for sources and limits</tspan>
+</text>
+</svg>

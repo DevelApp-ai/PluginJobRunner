@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1024" viewBox="0 0 1440 1024">
+<title>01 A Operator cockpit</title>
+<desc>Generated preview, not a Penpot screenshot. CURRENT, PROPOSED and EXAMPLE DATA are concept labels.</desc>
+<rect x="0" y="0" width="1440" height="1024" fill="#0B0F14"/>
+<rect id="Top accent" x="0" y="0" width="1440" height="6" rx="0" fill="#39D0D8" fill-opacity="1"/>
+<text id="Brand" x="48" y="36" fill="#39D0D8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">PJR  /  OPERATOR CONTROL CONCEPTS</tspan>
+</text>
+<text id="Page number" x="1392" y="36" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="700" text-anchor="end">
+<tspan x="1392" dy="0">01 / 06</tspan>
+</text>
+<text id="Page title" x="48" y="81" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">
+<tspan x="48" dy="0">A  Operator cockpit</tspan>
+</text>
+<text id="Page subtitle" x="48" y="111" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">A shell for exceptions and selected-job context • all displayed runs are EXAMPLE DATA</tspan>
+</text>
+<rect id="Current badge background" x="1160" y="53" width="232" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Current badge label" x="1276" y="68.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">CURRENT</tspan>
+</text>
+<rect id="Proposed badge background" x="1160" y="85" width="232" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Proposed badge label" x="1276" y="100.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Example badge background" x="1160" y="117" width="232" height="26" rx="6" fill="#C49AFF" fill-opacity="1"/>
+<text id="Example badge label" x="1276" y="132.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1276" dy="0">EXAMPLE DATA</tspan>
+</text>
+<rect id="Health 0 frame" x="48" y="162" width="416" height="128" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<rect id="Health badge 0 background" x="66" y="180" width="132" height="26" rx="6" fill="#F6C85F" fill-opacity="1"/>
+<text id="Health badge 0 label" x="132" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="132" dy="0">LIVE</tspan>
+</text>
+<text id="Health body 0" x="66" y="232" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Quartz + plugin loader</tspan>
+</text>
+<text id="Health note 0" x="66" y="259" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="66" dy="0">Degraded body can still be HTTP 200</tspan>
+</text>
+<rect id="Health 1 frame" x="496" y="162" width="416" height="128" rx="10" fill="#111C26" fill-opacity="1" stroke="#4AD7A0" stroke-width="1"/>
+<rect id="Health badge 1 background" x="514" y="180" width="132" height="26" rx="6" fill="#4AD7A0" fill-opacity="1"/>
+<text id="Health badge 1 label" x="580" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="580" dy="0">READY</tspan>
+</text>
+<text id="Health body 1" x="514" y="232" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start">
+<tspan x="514" dy="0">PostgreSQL</tspan>
+</text>
+<text id="Health note 1" x="514" y="259" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="514" dy="0">Readiness is a separate signal</tspan>
+</text>
+<rect id="Health 2 frame" x="944" y="162" width="416" height="128" rx="10" fill="#111C26" fill-opacity="1" stroke="#6CA8FF" stroke-width="1"/>
+<rect id="Health badge 2 background" x="962" y="180" width="132" height="26" rx="6" fill="#6CA8FF" fill-opacity="1"/>
+<text id="Health badge 2 label" x="1028" y="195.5" fill="#0B0F14" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<tspan x="1028" dy="0">AGGREGATE</tspan>
+</text>
+<text id="Health body 2" x="962" y="232" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="14" font-weight="700" text-anchor="start">
+<tspan x="962" dy="0">/health</tspan>
+</text>
+<text id="Health note 2" x="962" y="259" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">Inspect both body and status</tspan>
+</text>
+<rect id="Exception panel frame" x="48" y="314" width="848" height="400" rx="10" fill="#111C26" fill-opacity="1" stroke="#FF7B8A" stroke-width="1"/>
+<text id="Exception panel title" x="66" y="344" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Exception queue • EXAMPLE DATA</tspan>
+</text>
+<rect id="Exception table outer" x="72" y="376" width="800" height="242" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<rect id="Exception table header background" x="72" y="376" width="800" height="34" rx="6" fill="#294152" fill-opacity="1"/>
+<text id="Exception table header 0" x="82" y="395.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="82" dy="0">Job</tspan>
+</text>
+<rect id="Exception table header divider 1" x="214" y="376" width="1" height="242" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table header 1" x="224" y="395.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="224" dy="0">Correlation</tspan>
+</text>
+<rect id="Exception table header divider 2" x="390" y="376" width="1" height="242" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table header 2" x="400" y="395.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="400" dy="0">State</tspan>
+</text>
+<rect id="Exception table header divider 3" x="546" y="376" width="1" height="242" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table header 3" x="556" y="395.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="700" text-anchor="start">
+<tspan x="556" dy="0">Evidence</tspan>
+</text>
+<rect id="Exception table row rule 0" x="72" y="410" width="800" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 0-0" x="82" y="428.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1042</tspan>
+</text>
+<rect id="Exception table cell divider 0-1" x="214" y="410" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 0-1" x="224" y="428.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="224" dy="0">corr_7f3a</tspan>
+</text>
+<rect id="Exception table cell divider 0-2" x="390" y="410" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 0-2" x="400" y="428.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="400" dy="0">Failed=3</tspan>
+</text>
+<rect id="Exception table cell divider 0-3" x="546" y="410" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 0-3" x="556" y="428.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="556" dy="0">plugin rejected; see raw message</tspan>
+</text>
+<rect id="Exception table row shade 1" x="73" y="462" width="798" height="52" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Exception table row rule 1" x="72" y="462" width="800" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 1-0" x="82" y="480.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1041</tspan>
+</text>
+<rect id="Exception table cell divider 1-1" x="214" y="462" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 1-1" x="224" y="480.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="224" dy="0">corr_91bc</tspan>
+</text>
+<rect id="Exception table cell divider 1-2" x="390" y="462" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 1-2" x="400" y="480.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="400" dy="0">Running=1</tspan>
+</text>
+<rect id="Exception table cell divider 1-3" x="546" y="462" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 1-3" x="556" y="480.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="556" dy="0">K8s poll pending; not a failure</tspan>
+</text>
+<rect id="Exception table row rule 2" x="72" y="514" width="800" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 2-0" x="82" y="532.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1039</tspan>
+</text>
+<rect id="Exception table cell divider 2-1" x="214" y="514" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 2-1" x="224" y="532.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="224" dy="0">corr_22ad</tspan>
+</text>
+<rect id="Exception table cell divider 2-2" x="390" y="514" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 2-2" x="400" y="532.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="400" dy="0">Pending=0</tspan>
+</text>
+<rect id="Exception table cell divider 2-3" x="546" y="514" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 2-3" x="556" y="532.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="556" dy="0">inline execute requested</tspan>
+</text>
+<rect id="Exception table row shade 3" x="73" y="566" width="798" height="52" rx="0" fill="#13202B" fill-opacity="1"/>
+<rect id="Exception table row rule 3" x="72" y="566" width="800" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 3-0" x="82" y="584.2" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="82" dy="0">job_1038</tspan>
+</text>
+<rect id="Exception table cell divider 3-1" x="214" y="566" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 3-1" x="224" y="584.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="224" dy="0">corr_08ef</tspan>
+</text>
+<rect id="Exception table cell divider 3-2" x="390" y="566" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 3-2" x="400" y="584.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="400" dy="0">Success=2</tspan>
+</text>
+<rect id="Exception table cell divider 3-3" x="546" y="566" width="1" height="52" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Exception table cell 3-3" x="556" y="584.2" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.2" font-weight="400" text-anchor="start">
+<tspan x="556" dy="0">duration not maintained on reviewed path</tspan>
+</text>
+<text id="Exception note" x="72" y="685" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">The queue is a proposed view over evidence. It does not imply a durable execute-async queue or automatic status transitions.</tspan>
+</text>
+<rect id="Selected panel frame" x="920" y="314" width="472" height="400" rx="10" fill="#111C26" fill-opacity="1" stroke="#39D0D8" stroke-width="1"/>
+<text id="Selected panel title" x="938" y="344" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="938" dy="0">Selected job summary</tspan>
+</text>
+<text id="Selected id" x="944" y="394" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start">
+<tspan x="944" dy="0">job_1042  /  Failed=3</tspan>
+</text>
+<ellipse id="Selected facts bullet 0" cx="947.5" cy="429.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Selected facts item 0" x="962" y="431.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">CorrelationId: corr_7f3a</tspan>
+</text>
+<ellipse id="Selected facts bullet 1" cx="947.5" cy="457.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Selected facts item 1" x="962" y="459.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">EmittedBy: example-host</tspan>
+</text>
+<ellipse id="Selected facts bullet 2" cx="947.5" cy="485.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Selected facts item 2" x="962" y="487.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">TriggerId: nightly-batch</tspan>
+</text>
+<ellipse id="Selected facts bullet 3" cx="947.5" cy="513.5" rx="3.5" ry="3.5" fill="#39D0D8" fill-opacity="1"/>
+<text id="Selected facts item 3" x="962" y="515.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="400" text-anchor="start">
+<tspan x="962" dy="0">JobExecutionMessage: raw evidence first</tspan>
+</text>
+<rect id="Retry button background" x="944" y="606" width="190" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Retry button label" x="1039" y="625.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1039" dy="0">Retry</tspan>
+</text>
+<text id="Retry button proposed marker" x="1134" y="599.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1134" dy="0">PROPOSED</tspan>
+</text>
+<rect id="Abort button background" x="1150" y="606" width="190" height="34" rx="6" fill="#162330" fill-opacity="1" stroke="#294152" stroke-width="1"/>
+<text id="Abort button label" x="1245" y="625.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+<tspan x="1245" dy="0">Abort</tspan>
+</text>
+<text id="Abort button proposed marker" x="1340" y="599.5" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="8.5" font-weight="700" text-anchor="end">
+<tspan x="1340" dy="0">PROPOSED</tspan>
+</text>
+<text id="Selected safety" x="944" y="667" fill="#F6C85F" font-family="Source Sans Pro,Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start">
+<tspan x="944" dy="0">Actions require verified API semantics, idempotency and confirmation.</tspan>
+</text>
+<rect id="Cockpit rule panel frame" x="48" y="738" width="1344" height="188" rx="10" fill="#111C26" fill-opacity="1" stroke="#F6C85F" stroke-width="1"/>
+<text id="Cockpit rule panel title" x="66" y="768" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="start">
+<tspan x="66" dy="0">Operator rule</tspan>
+</text>
+<text id="Cockpit rule text" x="72" y="814" fill="#E6EDF3" font-family="Source Sans Pro,Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start">
+<tspan x="72" dy="0">Show health body details, preserve correlation identity and keep DELETE row removal separate from cancellation. A green HTTP response is not enough to declare the system</tspan>
+<tspan x="72" dy="17.5">healthy.</tspan>
+</text>
+<rect id="Footer rule" x="48" y="970" width="1344" height="1" rx="0" fill="#294152" fill-opacity="1"/>
+<text id="Footer note" x="48" y="992.5" fill="#93A8B8" font-family="Source Sans Pro,Arial,sans-serif" font-size="10.5" font-weight="400" text-anchor="start">
+<tspan x="48" dy="0">Editable concept layers • generated SVG preview, not a Penpot screenshot • see README for sources and limits</tspan>
+</text>
+</svg>
