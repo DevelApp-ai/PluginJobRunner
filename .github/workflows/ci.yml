@@ -6,51 +6,19 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+env:
+  DOTNET_VERSION: '10.0.x'
+  SOLUTION: PluginJobRunner.sln
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # Keep the Danish-locale Z13 machine consistent with hosted runners.
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
+
 jobs:
-
-  hosted-fallback-armed:
-    name: hosted-fallback-armed
+  build-and-test-z13a:
+    name: build-and-test-z13a
     runs-on: [self-hosted, z13-a]
-    timeout-minutes: 10
-    permissions:
-      actions: read
-    outputs:
-      ran: ${{ steps.probe.outputs.ran }}
-    steps:
-      - name: Read latest hosted-probe verdict
-        id: probe
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          ran=false
-          run_id="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/hosted-probe.yml/runs?per_page=1&status=completed" \
-            | grep -oE '"id": *[0-9]+' | head -1 | grep -oE '[0-9]+' || true)"
-          if [ -n "$run_id" ]; then
-            conclusion="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" \
-              | awk 'BEGIN { RS = "{" } /"name": *"probe-hosted"/ { print; exit }' \
-              | grep -oE '"conclusion": *"[^"]*"' | head -1 \
-              | sed 's/.*"conclusion": *"//; s/"' || true)"
-            echo "latest probe (run $run_id) concluded: $conclusion"
-            if [ "$conclusion" = "success" ]; then ran=true; fi
-          else
-            echo "no completed hosted-probe run yet - treating hosted as unavailable"
-          fi
-          echo "ran=$ran" >> "$GITHUB_OUTPUT"
-
-  build-and-test-z13a-linux:
-    name: build-and-test-z13a-linux
-    runs-on: [self-hosted, z13-a-linux]
     timeout-minutes: 45
-    # Local primary of the v5 pair (Global #100/#103): full restore +
-    # build + unit tests on the WSL runner; carries PR validation while
-    # the org's hosted Actions minutes are exhausted. The hosted twin is
-    # gated by hosted-fallback-armed and follows this lane.
     permissions:
       contents: read
       pull-requests: write
@@ -59,25 +27,16 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v5
-      
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '10.0.x'
+        dotnet-version: ${{ env.DOTNET_VERSION }}
       env:
         DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-        
-    # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
-    # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
+
     - name: Add GitHub Packages source
-      # (persistent-runner idempotency, z13 rollout): the shared z13 runner has
-      # this feed registered under the generic name 'Source' (written by
-      # setup-dotnet's source-url option), and 'dotnet nuget add source' exits 1
-      # with 'already added' when the feed URL exists under ANY name. SDK 9's
-      # 'list source' prints TWO lines per source, so extract the source NAME
-      # of every entry whose URL matches the feed (handling both list
-      # formats), remove them all, then add ours fresh with the rotating
-      # GITHUB_TOKEN.
+      shell: bash
       run: |
         set -euo pipefail
         feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
@@ -106,51 +65,75 @@ jobs:
           --store-password-in-clear-text
 
     - name: Restore dependencies
-      run: set -o pipefail; dotnet restore 2>&1 | tee restore.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet restore "${{ env.SOLUTION }}" 2>&1 | tee restore.log
+
     - name: Build solution
-      run: set -o pipefail; dotnet build --no-restore --configuration Release 2>&1 | tee build.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet build "${{ env.SOLUTION }}" --no-restore --configuration Release 2>&1 | tee build.log
+
     - name: Run tests
-      run: set -o pipefail; dotnet test --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
+      shell: bash
+      run: set -o pipefail; dotnet test "${{ env.SOLUTION }}" --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
+
+    - name: Report failure details to PR
+      if: failure() && github.event_name == 'pull_request'
+      uses: actions/github-script@v8
+      env:
+        LANE_NAME: build-and-test-z13a
+      with:
+        script: |
+          let body = process.env.LANE_NAME + ' failed. Step results:';
+          try {
+            const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId });
+            const job = (jobs.data.jobs || []).find(function (j) { return j.name === process.env.LANE_NAME; });
+            if (job) { for (const step of job.steps || []) { body += '\n- ' + step.name + ': **' + step.conclusion + '**'; } }
+          } catch (e) { body += '\nlistJobs error: ' + e; }
+          const fs = require('fs');
+          for (const lf of ['restore.log', 'build.log', 'test.log']) {
+            try {
+              let lines = fs.readFileSync(lf, 'utf8').trim().split('\n');
+              if (lf === 'build.log') {
+                const errs = lines.filter(function (l) { return /: error |: fatal error|Build FAILED|error [A-Z]/.test(l); });
+                if (errs.length > 0) lines = errs;
+              }
+              body += '\n<details><summary>' + lf + ' (tail)</summary>\n\n~~~\n' + lines.slice(-80).join('\n') + '\n~~~\n</details>';
+            } catch (e) { body += '\n(no ' + lf + ': ' + e + ')'; }
+          }
+          body += '\n_commit: ' + context.sha.slice(0, 8) + ' | run: ' + context.runId;
+          try { await core.summary.addRaw(body).write(); } catch (e) {}
+          await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body: body });
 
   build-and-test-hosted:
     name: build-and-test-hosted
-    needs: [hosted-fallback-armed]
-    if: needs.hosted-fallback-armed.outputs.ran == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: windows-latest
+    timeout-minutes: 60
     permissions:
       contents: read
       pull-requests: write
-      actions: read
+      actions: write
       packages: read
-
     steps:
-    - name: Follow the local lane - stand down when it carries, carry when it cannot
+    - name: Follow the local lane and stand down when it carries
       shell: bash
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        # Follows the local lane to a terminal state (max ~15 min). Local
-        # success -> cancel this hosted job (saves the duplicate suite);
-        # local failure or an unreachable runner -> this lane carries the
-        # suite. continue-on-error: a denied cancel or gh hiccup means a
-        # duplicated suite, never a lost one. gh api --jq only.
+        set -euo pipefail
         jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
-        for i in $(seq 1 30); do
-          local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a-linux") | .status')
-          local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a-linux") | .conclusion')
+        for i in $(seq 1 60); do
+          local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .status')
+          local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .conclusion')
           if [ "$local_status" = "queued" ]; then
-            echo "local lane queued (runner unreachable) - carrying the suite"
+            echo "local lane queued - carrying the suite"
             exit 0
           fi
           if [ "$local_status" = "completed" ]; then
             if [ "$local_conclusion" = "success" ]; then
               own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-hosted") | .id')
-              echo "local lane succeeded - standing down (cancelling job $own_id)"
-              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate suite"
+              echo "local lane succeeded - standing down"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate pass"
               sleep 30
               exit 0
             fi
@@ -159,27 +142,20 @@ jobs:
           fi
           sleep 30
         done
-        echo "local lane still in_progress after the follow window - carrying the suite"
+        echo "local lane still in progress after the follow window - carrying the suite"
 
     - name: Checkout code
       uses: actions/checkout@v5
-      
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '10.0.x'
-        
-    # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
-    # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
     - name: Add GitHub Packages source
-      # (persistent-runner idempotency, z13 rollout): the shared z13 runner has
-      # this feed registered under the generic name 'Source' (written by
-      # setup-dotnet's source-url option), and 'dotnet nuget add source' exits 1
-      # with 'already added' when the feed URL exists under ANY name. SDK 9's
-      # 'list source' prints TWO lines per source, so extract the source NAME
-      # of every entry whose URL matches the feed (handling both list
-      # formats), remove them all, then add ours fresh with the rotating
-      # GITHUB_TOKEN.
+      shell: bash
       run: |
         set -euo pipefail
         feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
@@ -208,23 +184,28 @@ jobs:
           --store-password-in-clear-text
 
     - name: Restore dependencies
-      run: set -o pipefail; dotnet restore 2>&1 | tee restore.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet restore "${{ env.SOLUTION }}" 2>&1 | tee restore.log
+
     - name: Build solution
-      run: set -o pipefail; dotnet build --no-restore --configuration Release 2>&1 | tee build.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet build "${{ env.SOLUTION }}" --no-restore --configuration Release 2>&1 | tee build.log
+
     - name: Run tests
-      run: set -o pipefail; dotnet test --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
+      shell: bash
+      run: set -o pipefail; dotnet test "${{ env.SOLUTION }}" --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
 
     - name: Report failure details to PR
       if: failure() && github.event_name == 'pull_request'
       uses: actions/github-script@v8
+      env:
+        LANE_NAME: build-and-test-hosted
       with:
         script: |
-          let body = 'build-and-test failed. Step results:';
+          let body = process.env.LANE_NAME + ' failed. Step results:';
           try {
             const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId });
-            const job = (jobs.data.jobs || []).find(function (j) { return j.name.indexOf('build-and-test') === 0; }) || jobs.data.jobs[0];
+            const job = (jobs.data.jobs || []).find(function (j) { return j.name === process.env.LANE_NAME; });
             if (job) { for (const step of job.steps || []) { body += '\n- ' + step.name + ': **' + step.conclusion + '**'; } }
           } catch (e) { body += '\nlistJobs error: ' + e; }
           const fs = require('fs');
@@ -232,8 +213,6 @@ jobs:
             try {
               let lines = fs.readFileSync(lf, 'utf8').trim().split('\n');
               if (lf === 'build.log') {
-                // The build log is flooded with CS8632 nullable warnings; surface
-                // the actual compile errors so the PR report is actionable.
                 const errs = lines.filter(function (l) { return /: error |: fatal error|Build FAILED|error [A-Z]/.test(l); });
                 if (errs.length > 0) lines = errs;
               }

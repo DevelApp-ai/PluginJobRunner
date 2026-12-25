@@ -1,684 +1,117 @@
 name: all-ok
 
-# Single all_ok merge gate - Global decision #100/#103.
-# Evaluates every check run on the PR head sha and writes ONE commit status
-# context "all_ok". Branch protection requires only this status.
-#
-# v5 race pair + budget gate (2026-12-25 rollout; live-verified Orlogiq #209
-# reconciler, incl. the settle-wait fix). The reconcile job is pure GitHub
-# API calls (curl/awk/sed), so it races like every other lane:
-# reconcile-z13a-linux is the primary, reconcile-hosted the gated hosted
-# fallback that follows its local sibling and stands down when the local
-# lane carries. The classify awk knows the ci.yml v5 pair
-# (build-and-test-z13a-linux/build-and-test-hosted): a pair is green when
-# either lane is green and inert when both lanes skip together. The
-# hosted-fallback-armed gate reads the verdict of the scheduled "Hosted
-# fallback probe" (.github/workflows/hosted-probe.yml): while the org's
-# hosted Actions minutes are exhausted the hosted legs are SKIPPED (grey),
-# never red, and the local lanes carry.
-#
-# Triggers:
-#   pull_request    - immediate evaluation; the reconcile job WAITS for the
-#                     board to settle (every Actions run + check run of the
-#                     head sha completed) before classifying, because
-#                     check_run events do NOT fire for Actions-created
-#                     check runs (verified 2026-12-25 on Minotaur #346 /
-#                     Orlogiq #209) - the settle wait, not re-evaluation
-#                     triggers, produces the final verdict
-#   check_run       - kept as a backstop only
-#   schedule        - daily hosted backstop (self-heals anything missed)
-#   workflow_dispatch - instant manual re-check
-# Every non-pull_request path loops over ALL open PRs, so a single event
-# (including this workflow's own first run after merge) heals every PR.
+# One all_ok commit status for the PR head. The Z13 lane is primary and the
+# hosted lane is its fallback. The shared Python classifier requires real
+# build/test and CodeQL evidence; missing or skipped required lanes are
+# pending, never vacuous green. pull_request edited is intentional: it lets a
+# PR-body update retrigger the branch reconciler after the other checks finish.
+# check_run and scheduled runs execute the trusted default-branch version.
+
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
   check_run:
     types: [completed]
   schedule:
-    - cron: "30 4 * * *"
+    - cron: '30 4 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pull-requests: write
-  checks: read
-  statuses: write
-  actions: write
-
 concurrency:
-  group: all-ok-reconcile
+  group: all-ok-reconcile-${{ github.event.pull_request.number || 'backstop' }}
   cancel-in-progress: true
 
 jobs:
-  hosted-fallback-armed:
-    name: hosted-fallback-armed
-    runs-on: [self-hosted, z13-a]
-    timeout-minutes: 10
-    permissions:
-      actions: read
-    outputs:
-      ran: ${{ steps.probe.outputs.ran }}
-    steps:
-      - name: Read latest hosted-probe verdict
-        id: probe
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          ran=false
-          run_id="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/hosted-probe.yml/runs?per_page=1&status=completed" \
-            | grep -oE '"id": *[0-9]+' | head -1 | grep -oE '[0-9]+' || true)"
-          if [ -n "$run_id" ]; then
-            conclusion="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" \
-              | awk 'BEGIN { RS = "{" } /"name": *"probe-hosted"/ { print; exit }' \
-              | grep -oE '"conclusion": *"[^"]*"' | head -1 \
-              | sed 's/.*"conclusion": *"//; s/"' || true)"
-            echo "latest probe (run $run_id) concluded: $conclusion"
-            if [ "$conclusion" = "success" ]; then ran=true; fi
-          else
-            echo "no completed hosted-probe run yet - treating hosted as unavailable"
-          fi
-          echo "ran=$ran" >> "$GITHUB_OUTPUT"
-
   reconcile-z13a-linux:
     name: reconcile-z13a-linux
     runs-on: [self-hosted, z13-a-linux]
-    timeout-minutes: 30
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      checks: read
+      statuses: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
+      ALL_OK_WAIT_SECONDS: '1500'
+      ALL_OK_POLL_SECONDS: '30'
     steps:
-      - name: Reconcile all_ok status
-        run: |
-          set -euo pipefail
-          repo="$GITHUB_REPOSITORY"
-          api="$GITHUB_API_URL"
-          auth="Authorization: Bearer $GH_TOKEN"
-          accept="Accept: application/vnd.github+json"
-          pr_number="${{ github.event.number }}"
-          pr_url="${{ github.event.pull_request.html_url }}"
-          head_sha="${{ github.event.pull_request.head.sha }}"
-
-          esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
-
-          # esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
-          esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
-
-          diagnose() {
-            local msg="$1" target="${2:-}"
-            echo "::error::all_ok reconciler: $msg"
-            if [ -n "$target" ]; then
-              curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-                "$api/repos/$repo/issues/$target/comments" \
-                -d '{"body":"**all_ok reconciler error**\n\n'"$(esc "$msg")"'"}' > /dev/null 2>&1 || true
-            fi
-            exit 1
-          }
-
-          command -v curl > /dev/null 2>&1 || { echo "::error::curl not found on the runner"; exit 1; }
-
-          api_get() {
-            local path="$1" resp code body
-            resp="$(curl -sS -w $'\n__HTTPCODE__%{http_code}' -H "$auth" -H "$accept" "$api$path")"
-            code="${resp##*__HTTPCODE__}"
-            body="${resp%$'\n'__HTTPCODE__*}"
-            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
-              diagnose "GET $path -> HTTP $code: $(printf '%s' "$body" | head -c 400)" "$pr_number"
-            fi
-            printf '%s' "$body"
-          }
-
-          api_post_status() {
-            local sha="$1" state="$2" desc="$3" url="$4" resp code body
-            [ "${#desc}" -gt 140 ] && desc="${desc:0:137}..."
-            resp="$(curl -sS -w $'\n__HTTPCODE__%{http_code}' -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-              "$api/repos/$repo/statuses/$sha" \
-              -d '{"state":"'"$state"'","context":"all_ok","description":"'"$(esc "$desc")"'","target_url":"'"$(esc "$url")"'"}')"
-            code="${resp##*__HTTPCODE__}"
-            body="${resp%$'\n'__HTTPCODE__*}"
-            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
-              diagnose "POST statuses/$sha (state=$state) -> HTTP $code: $(printf '%s' "$body" | head -c 400)" "$pr_number"
-            fi
-          }
-
-          # reads check-runs JSON on stdin, prints "state|description"
-          classify() {
-            awk '
-              BEGIN { RS = "{" }
-              {
-                if (!match($0, /"name": *"[^"]*"/)) next
-                nm = substr($0, RSTART, RLENGTH)
-                sub(/^"name": *"/, "", nm)
-                sub(/"$/, "", nm)
-                if (!match($0, /"status": *"[^"]*"/)) next
-                st = substr($0, RSTART, RLENGTH)
-                sub(/^"status": *"/, "", st)
-                sub(/"$/, "", st)
-                if (nm ~ /^all_ok/) next
-                if (nm ~ /^reconcile/) next
-                if (nm ~ /^hosted-fallback-armed/) next
-                cn = "none"
-                if (match($0, /"conclusion": *(null|"[^"]*")/)) {
-                  cn = substr($0, RSTART, RLENGTH)
-                  sub(/^"conclusion": */, "", cn)
-                  gsub(/^"/, "", cn)
-                  gsub(/"$/, "", cn)
-                }
-                n++
-                lname[n] = nm; lst[n] = st; lcn[n] = cn
-              }
-              END {
-                if (n == 0) { print "success|no checks on this PR - nothing to gate"; exit }
-                running = 0; failed = 0; fnames = ""
-                np = 1
-                pa[1] = "build-and-test-z13a-linux"; pb[1] = "build-and-test-hosted"; pn[1] = "build-and-test"
-                for (i = 1; i <= n; i++) {
-                  isp = 0
-                  for (p = 1; p <= np; p++) if (lname[i] == pa[p] || lname[i] == pb[p]) isp = 1
-                  if (isp) continue
-                  if (lst[i] != "completed") { running++; continue }
-                  cn = lcn[i]
-                  if (cn == "failure" || cn == "cancelled" || cn == "timed_out" || cn == "startup_failure") {
-                    failed++
-                    if (index(fnames, lname[i]) == 0) fnames = fnames (fnames == "" ? "" : ", ") lname[i]
-                  }
-                }
-                # v5 race pair verdicts (the ci.yml build-and-test-z13a-linux/build-and-test-hosted pair):
-                # green when EITHER lane is green; failed only when ALL present
-                # lanes reached a terminal non-success, non-skipped state;
-                # pending while any lane runs; inert when every lane skipped
-                # together (a budget-blocked hosted leg skips alongside every
-                # other gated lane). A stood-down (self-cancelled) hosted leg
-                # and a budget-blocked hosted leg must never poison the gate.
-                for (p = 1; p <= np; p++) {
-                  any = 0; green = 0; pend = 0; allskip = 1
-                  for (i = 1; i <= n; i++) {
-                    if (lname[i] != pa[p] && lname[i] != pb[p]) continue
-                    any = 1
-                    if (lst[i] != "completed") { pend = 1; allskip = 0; continue }
-                    cn = lcn[i]
-                    if (cn == "success") { green = 1; allskip = 0 }
-                    else if (cn != "skipped") { allskip = 0 }
-                  }
-                  if (!any || green) continue
-                  if (pend) { running++; continue }
-                  if (allskip) continue
-                  failed++
-                  fnames = fnames (fnames == "" ? "" : ", ") pn[p] " (both lanes)"
-                }
-                if (running > 0) print "pending|" running " of " n " check(s) still running"
-                else if (failed > 0) print "failure|failed: " fnames
-                else print "success|all " n " check(s) green"
-              }
-            '
-          }
-
-          # Waits until the head sha board settles (2026-12-25 fix): check_run
-          # events do NOT fire for Actions-created check runs (verified on
-          # Minotaur #346 and Orlogiq #209: no check_run-triggered reconciler
-          # runs ever appeared), so a single early evaluation leaves a stale
-          # pending behind. Wait for every Actions run of this head sha
-          # (except this own run) and every check run (except this
-          # reconciler own lanes) to complete, confirmed by a second stable
-          # poll 60s later. Budget ~27 min; on timeout the evaluate below
-          # still posts an honest verdict on what it sees.
-          wait_for_board() {
-            local sha="$1" i rp cp stable
-            stable=0
-            for i in $(seq 1 55); do
-              rp=$(api_get "/repos/$repo/actions/runs?head_sha=$sha&per_page=100" | awk -v me="$GITHUB_RUN_ID" '
-                BEGIN { RS = "{" }
-                {
-                  id = ""; st = ""
-                  if (match($0, /"id": *[0-9]+/)) { id = substr($0, RSTART, RLENGTH); sub(/^"id": */, "", id) }
-                  if (match($0, /"status": *"[^"]*"/)) { st = substr($0, RSTART, RLENGTH); sub(/^"status": *"/, "", st); sub(/"$/, "", st) }
-                  if (id != "" && st != "" && id != me && st != "completed") n++
-                }
-                END { print n + 0 }
-              ')
-              cp=$(api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" | awk '
-                BEGIN { RS = "{"; n = 0 }
-                {
-                  if (!match($0, /"name": *"[^"]*"/)) next
-                  nm = substr($0, RSTART, RLENGTH)
-                  sub(/^"name": *"/, "", nm)
-                  sub(/"$/, "", nm)
-                  if (nm ~ /^reconcile/) next
-                  if (!match($0, /"status": *"[^"]*"/)) next
-                  st = substr($0, RSTART, RLENGTH)
-                  sub(/^"status": *"/, "", st)
-                  sub(/"$/, "", st)
-                  if (st != "completed") n++
-                }
-                END { print n + 0 }
-              ')
-              echo "settle poll $i: $rp workflow run(s), $cp check run(s) not completed"
-              if [ "$rp" -eq 0 ] && [ "$cp" -eq 0 ]; then
-                stable=$((stable + 1))
-                if [ "$stable" -ge 2 ]; then
-                  echo "board settled (stable on 2 consecutive polls)"
-                  return 0
-                fi
-                sleep 60
-              else
-                stable=0
-                sleep 30
-              fi
-            done
-            echo "board did not settle within the wait window - evaluating on the current board"
-            return 0
-          }
-
-          evaluate() {
-            local prn="$1" sha="$2" prurl="$3" result state desc
-            result="$(api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" | classify)"
-            state="${result%%|*}"
-            desc="${result#*|}"
-            api_post_status "$sha" "$state" "$desc" "$prurl"
-            echo "PR #$prn ($sha): all_ok = $state ($desc)"
-            if [ "$state" = "failure" ]; then
-              diagnose_steps "$prn" "$sha" || echo "failed-step diagnosis skipped (non-fatal)"
-            fi
-          }
-
-          # 2026-12-25: on a failed verdict, name the failing STEPS in a PR
-          # comment (the status description caps at 140 chars). Reads each
-          # failed check run's job id from its details_url and asks the jobs
-          # API for its steps[] conclusions - the technique that pinned the
-          # quota-blocked upload-artifact steps on Orlogiq #209. One
-          # diagnosis comment per head sha (marker-grepped before posting).
-          diagnose_steps() {
-            local prn="$1" sha="$2" entry nm jid fsteps body tmp
-            if api_get "/repos/$repo/issues/$prn/comments?per_page=100" | grep -q "failed-step-diagnosis:$sha"; then
-              echo "failed-step diagnosis for $sha already posted"
-              return 0
-            fi
-            tmp="$(mktemp)"
-            api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" > "$tmp"
-            body="**all_ok failed-step diagnosis** (head $sha)"
-            while IFS='|' read -r nm jid; do
-              [ -n "$jid" ] || continue
-              fsteps="$(api_get "/repos/$repo/actions/jobs/$jid" | awk '
-                BEGIN { RS = "{" }
-                {
-                  if (!match($0, /"number": *[0-9]+/)) next
-                  if (!match($0, /"conclusion": *"[^"]*"/)) next
-                  cn = substr($0, RSTART, RLENGTH)
-                  sub(/^"conclusion": *"/, "", cn)
-                  sub(/"$/, "", cn)
-                  if (cn != "failure" && cn != "timed_out" && cn != "startup_failure" && cn != "cancelled") next
-                  if (!match($0, /"name": *"[^"]*"/)) next
-                  snm = substr($0, RSTART, RLENGTH)
-                  sub(/^"name": *"/, "", snm)
-                  sub(/"$/, "", snm)
-                  print snm
-                }
-              ' | paste -sd, -)"
-              body="$body"$'\n'"- $nm: failed step(s) ${fsteps:-none listed - job-level failure}"
-              errlog="$(curl -sSL -H "$auth" -H "$accept" \
-                "$api/repos/$repo/actions/jobs/$jid/logs" 2>/dev/null \
-                | grep -B 3 -A 10 '##\[error\]' | head -30 || true)"
-              if [ -n "$errlog" ]; then
-                body="$body"$'\n'"~~~"
-                body="$body"$'\n'"$errlog"
-                body="$body"$'\n'"~~~"
-              fi
-            done < <(awk '
-              BEGIN { RS = "{" }
-              {
-                if (!match($0, /"conclusion": *"(failure|timed_out|startup_failure)"/)) next
-                if (!match($0, /"name": *"[^"]*"/)) next
-                nm = substr($0, RSTART, RLENGTH)
-                sub(/^"name": *"/, "", nm)
-                sub(/"$/, "", nm)
-                if (nm ~ /^reconcile/) next
-                if (!match($0, /"details_url": *"[^"]*"/)) next
-                du = substr($0, RSTART, RLENGTH)
-                sub(/^"details_url": *"/, "", du)
-                sub(/"$/, "", du)
-                if (!match(du, /job\/[0-9]+/)) next
-                jid = substr(du, RSTART, RLENGTH)
-                sub(/^job\//, "", jid)
-                print nm "|" jid
-              }
-            ' "$tmp")
-            rm -f "$tmp"
-            body="$body"$'\n'$'\n'"failed-step-diagnosis:$sha"
-            curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-              "$api/repos/$repo/issues/$prn/comments" \
-              -d '{"body":"'"$(esc_nl "$body")"'"}' > /dev/null 2>&1 || true
-            echo "posted failed-step diagnosis for $sha"
-          }
-
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            wait_for_board "$head_sha"
-            evaluate "$pr_number" "$head_sha" "$pr_url"
-          else
-            for prn in $(api_get "/repos/$repo/pulls?state=open&per_page=100" | grep -oE '"number": *[0-9]+' | grep -oE '[0-9]+'); do
-              prsha="$(api_get "/repos/$repo/pulls/$prn" | grep -oE '"head": *\{[^}]*' | grep -oE '"sha": *"[0-9a-f]{40}"' | head -1 | grep -oE '[0-9a-f]{40}' || true)"
-              [ -n "$prsha" ] || continue
-              evaluate "$prn" "$prsha" "https://github.com/$repo/pull/$prn"
-            done
-          fi
+    - name: Checkout the reconciler
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event_name == 'pull_request' && github.ref || github.event.repository.default_branch }}
+    - name: Test reconciler and workflow structure
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m unittest discover -s tests -p 'test_*.py' -v
+    - name: Reconcile all_ok status
+      shell: bash
+      run: |
+        set -euo pipefail
+        command -v python3 >/dev/null 2>&1 || { echo '::error::python3 is required'; exit 1; }
+        command -v curl >/dev/null 2>&1 || { echo '::error::curl is required'; exit 1; }
+        python3 .github/scripts/reconcile_all_ok.py
 
   reconcile-hosted:
     name: reconcile-hosted
     runs-on: ubuntu-latest
-    needs: [hosted-fallback-armed]
-    if: ${{ needs.hosted-fallback-armed.outputs.ran == 'true' }}
-    timeout-minutes: 45
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      checks: read
+      statuses: write
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
+      ALL_OK_WAIT_SECONDS: '1500'
+      ALL_OK_POLL_SECONDS: '30'
     steps:
-      - name: Follow the local lane - stand down when it carries, carry when it cannot
-        shell: bash
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Follows the local lane to a terminal state (max ~30 min). Local
-          # success -> cancel this hosted job (saves the duplicate pass);
-          # local failure or an unreachable runner -> this lane carries the
-          # reconcile. continue-on-error: a denied cancel or gh hiccup means a
-          # duplicated pass, never a lost one. gh api --jq only (bash runs with
-          # -e -o pipefail).
-          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
-          for i in $(seq 1 60); do
-            local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .status')
-            local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .conclusion')
-            if [ "$local_status" = "queued" ]; then
-              echo "local lane queued (runner unreachable) - carrying the reconcile"
-              exit 0
-            fi
-            if [ "$local_status" = "completed" ]; then
-              if [ "$local_conclusion" = "success" ]; then
-                own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-hosted") | .id')
-                echo "local lane succeeded - standing down (cancelling job $own_id)"
-                gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate pass"
-                sleep 30
-                exit 0
-              fi
-              echo "local lane concluded $local_conclusion - carrying the reconcile"
-              exit 0
-            fi
-            sleep 30
-          done
-          echo "local lane still in_progress after the follow window - carrying the reconcile"
-
-      - name: Reconcile all_ok status
-        run: |
-          set -euo pipefail
-          repo="$GITHUB_REPOSITORY"
-          api="$GITHUB_API_URL"
-          auth="Authorization: Bearer $GH_TOKEN"
-          accept="Accept: application/vnd.github+json"
-          pr_number="${{ github.event.number }}"
-          pr_url="${{ github.event.pull_request.html_url }}"
-          head_sha="${{ github.event.pull_request.head.sha }}"
-
-          esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
-
-          # esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
-          esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
-
-          diagnose() {
-            local msg="$1" target="${2:-}"
-            echo "::error::all_ok reconciler: $msg"
-            if [ -n "$target" ]; then
-              curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-                "$api/repos/$repo/issues/$target/comments" \
-                -d '{"body":"**all_ok reconciler error**\n\n'"$(esc "$msg")"'"}' > /dev/null 2>&1 || true
-            fi
-            exit 1
-          }
-
-          command -v curl > /dev/null 2>&1 || { echo "::error::curl not found on the runner"; exit 1; }
-
-          api_get() {
-            local path="$1" resp code body
-            resp="$(curl -sS -w $'\n__HTTPCODE__%{http_code}' -H "$auth" -H "$accept" "$api$path")"
-            code="${resp##*__HTTPCODE__}"
-            body="${resp%$'\n'__HTTPCODE__*}"
-            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
-              diagnose "GET $path -> HTTP $code: $(printf '%s' "$body" | head -c 400)" "$pr_number"
-            fi
-            printf '%s' "$body"
-          }
-
-          api_post_status() {
-            local sha="$1" state="$2" desc="$3" url="$4" resp code body
-            [ "${#desc}" -gt 140 ] && desc="${desc:0:137}..."
-            resp="$(curl -sS -w $'\n__HTTPCODE__%{http_code}' -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-              "$api/repos/$repo/statuses/$sha" \
-              -d '{"state":"'"$state"'","context":"all_ok","description":"'"$(esc "$desc")"'","target_url":"'"$(esc "$url")"'"}')"
-            code="${resp##*__HTTPCODE__}"
-            body="${resp%$'\n'__HTTPCODE__*}"
-            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
-              diagnose "POST statuses/$sha (state=$state) -> HTTP $code: $(printf '%s' "$body" | head -c 400)" "$pr_number"
-            fi
-          }
-
-          # reads check-runs JSON on stdin, prints "state|description"
-          classify() {
-            awk '
-              BEGIN { RS = "{" }
-              {
-                if (!match($0, /"name": *"[^"]*"/)) next
-                nm = substr($0, RSTART, RLENGTH)
-                sub(/^"name": *"/, "", nm)
-                sub(/"$/, "", nm)
-                if (!match($0, /"status": *"[^"]*"/)) next
-                st = substr($0, RSTART, RLENGTH)
-                sub(/^"status": *"/, "", st)
-                sub(/"$/, "", st)
-                if (nm ~ /^all_ok/) next
-                if (nm ~ /^reconcile/) next
-                if (nm ~ /^hosted-fallback-armed/) next
-                cn = "none"
-                if (match($0, /"conclusion": *(null|"[^"]*")/)) {
-                  cn = substr($0, RSTART, RLENGTH)
-                  sub(/^"conclusion": */, "", cn)
-                  gsub(/^"/, "", cn)
-                  gsub(/"$/, "", cn)
-                }
-                n++
-                lname[n] = nm; lst[n] = st; lcn[n] = cn
-              }
-              END {
-                if (n == 0) { print "success|no checks on this PR - nothing to gate"; exit }
-                running = 0; failed = 0; fnames = ""
-                np = 1
-                pa[1] = "build-and-test-z13a-linux"; pb[1] = "build-and-test-hosted"; pn[1] = "build-and-test"
-                for (i = 1; i <= n; i++) {
-                  isp = 0
-                  for (p = 1; p <= np; p++) if (lname[i] == pa[p] || lname[i] == pb[p]) isp = 1
-                  if (isp) continue
-                  if (lst[i] != "completed") { running++; continue }
-                  cn = lcn[i]
-                  if (cn == "failure" || cn == "cancelled" || cn == "timed_out" || cn == "startup_failure") {
-                    failed++
-                    if (index(fnames, lname[i]) == 0) fnames = fnames (fnames == "" ? "" : ", ") lname[i]
-                  }
-                }
-                # v5 race pair verdicts (the ci.yml build-and-test-z13a-linux/build-and-test-hosted pair):
-                # green when EITHER lane is green; failed only when ALL present
-                # lanes reached a terminal non-success, non-skipped state;
-                # pending while any lane runs; inert when every lane skipped
-                # together (a budget-blocked hosted leg skips alongside every
-                # other gated lane). A stood-down (self-cancelled) hosted leg
-                # and a budget-blocked hosted leg must never poison the gate.
-                for (p = 1; p <= np; p++) {
-                  any = 0; green = 0; pend = 0; allskip = 1
-                  for (i = 1; i <= n; i++) {
-                    if (lname[i] != pa[p] && lname[i] != pb[p]) continue
-                    any = 1
-                    if (lst[i] != "completed") { pend = 1; allskip = 0; continue }
-                    cn = lcn[i]
-                    if (cn == "success") { green = 1; allskip = 0 }
-                    else if (cn != "skipped") { allskip = 0 }
-                  }
-                  if (!any || green) continue
-                  if (pend) { running++; continue }
-                  if (allskip) continue
-                  failed++
-                  fnames = fnames (fnames == "" ? "" : ", ") pn[p] " (both lanes)"
-                }
-                if (running > 0) print "pending|" running " of " n " check(s) still running"
-                else if (failed > 0) print "failure|failed: " fnames
-                else print "success|all " n " check(s) green"
-              }
-            '
-          }
-
-          # Waits until the head sha board settles (2026-12-25 fix): check_run
-          # events do NOT fire for Actions-created check runs (verified on
-          # Minotaur #346 and Orlogiq #209: no check_run-triggered reconciler
-          # runs ever appeared), so a single early evaluation leaves a stale
-          # pending behind. Wait for every Actions run of this head sha
-          # (except this own run) and every check run (except this
-          # reconciler own lanes) to complete, confirmed by a second stable
-          # poll 60s later. Budget ~27 min; on timeout the evaluate below
-          # still posts an honest verdict on what it sees.
-          wait_for_board() {
-            local sha="$1" i rp cp stable
-            stable=0
-            for i in $(seq 1 55); do
-              rp=$(api_get "/repos/$repo/actions/runs?head_sha=$sha&per_page=100" | awk -v me="$GITHUB_RUN_ID" '
-                BEGIN { RS = "{" }
-                {
-                  id = ""; st = ""
-                  if (match($0, /"id": *[0-9]+/)) { id = substr($0, RSTART, RLENGTH); sub(/^"id": */, "", id) }
-                  if (match($0, /"status": *"[^"]*"/)) { st = substr($0, RSTART, RLENGTH); sub(/^"status": *"/, "", st); sub(/"$/, "", st) }
-                  if (id != "" && st != "" && id != me && st != "completed") n++
-                }
-                END { print n + 0 }
-              ')
-              cp=$(api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" | awk '
-                BEGIN { RS = "{"; n = 0 }
-                {
-                  if (!match($0, /"name": *"[^"]*"/)) next
-                  nm = substr($0, RSTART, RLENGTH)
-                  sub(/^"name": *"/, "", nm)
-                  sub(/"$/, "", nm)
-                  if (nm ~ /^reconcile/) next
-                  if (!match($0, /"status": *"[^"]*"/)) next
-                  st = substr($0, RSTART, RLENGTH)
-                  sub(/^"status": *"/, "", st)
-                  sub(/"$/, "", st)
-                  if (st != "completed") n++
-                }
-                END { print n + 0 }
-              ')
-              echo "settle poll $i: $rp workflow run(s), $cp check run(s) not completed"
-              if [ "$rp" -eq 0 ] && [ "$cp" -eq 0 ]; then
-                stable=$((stable + 1))
-                if [ "$stable" -ge 2 ]; then
-                  echo "board settled (stable on 2 consecutive polls)"
-                  return 0
-                fi
-                sleep 60
-              else
-                stable=0
-                sleep 30
-              fi
-            done
-            echo "board did not settle within the wait window - evaluating on the current board"
-            return 0
-          }
-
-          evaluate() {
-            local prn="$1" sha="$2" prurl="$3" result state desc
-            result="$(api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" | classify)"
-            state="${result%%|*}"
-            desc="${result#*|}"
-            api_post_status "$sha" "$state" "$desc" "$prurl"
-            echo "PR #$prn ($sha): all_ok = $state ($desc)"
-            if [ "$state" = "failure" ]; then
-              diagnose_steps "$prn" "$sha" || echo "failed-step diagnosis skipped (non-fatal)"
-            fi
-          }
-
-          # 2026-12-25: on a failed verdict, name the failing STEPS in a PR
-          # comment (the status description caps at 140 chars). Reads each
-          # failed check run's job id from its details_url and asks the jobs
-          # API for its steps[] conclusions - the technique that pinned the
-          # quota-blocked upload-artifact steps on Orlogiq #209. One
-          # diagnosis comment per head sha (marker-grepped before posting).
-          diagnose_steps() {
-            local prn="$1" sha="$2" entry nm jid fsteps body tmp
-            if api_get "/repos/$repo/issues/$prn/comments?per_page=100" | grep -q "failed-step-diagnosis:$sha"; then
-              echo "failed-step diagnosis for $sha already posted"
-              return 0
-            fi
-            tmp="$(mktemp)"
-            api_get "/repos/$repo/commits/$sha/check-runs?per_page=100" > "$tmp"
-            body="**all_ok failed-step diagnosis** (head $sha)"
-            while IFS='|' read -r nm jid; do
-              [ -n "$jid" ] || continue
-              fsteps="$(api_get "/repos/$repo/actions/jobs/$jid" | awk '
-                BEGIN { RS = "{" }
-                {
-                  if (!match($0, /"number": *[0-9]+/)) next
-                  if (!match($0, /"conclusion": *"[^"]*"/)) next
-                  cn = substr($0, RSTART, RLENGTH)
-                  sub(/^"conclusion": *"/, "", cn)
-                  sub(/"$/, "", cn)
-                  if (cn != "failure" && cn != "timed_out" && cn != "startup_failure" && cn != "cancelled") next
-                  if (!match($0, /"name": *"[^"]*"/)) next
-                  snm = substr($0, RSTART, RLENGTH)
-                  sub(/^"name": *"/, "", snm)
-                  sub(/"$/, "", snm)
-                  print snm
-                }
-              ' | paste -sd, -)"
-              body="$body"$'\n'"- $nm: failed step(s) ${fsteps:-none listed - job-level failure}"
-              errlog="$(curl -sSL -H "$auth" -H "$accept" \
-                "$api/repos/$repo/actions/jobs/$jid/logs" 2>/dev/null \
-                | grep -B 3 -A 10 '##\[error\]' | head -30 || true)"
-              if [ -n "$errlog" ]; then
-                body="$body"$'\n'"~~~"
-                body="$body"$'\n'"$errlog"
-                body="$body"$'\n'"~~~"
-              fi
-            done < <(awk '
-              BEGIN { RS = "{" }
-              {
-                if (!match($0, /"conclusion": *"(failure|timed_out|startup_failure)"/)) next
-                if (!match($0, /"name": *"[^"]*"/)) next
-                nm = substr($0, RSTART, RLENGTH)
-                sub(/^"name": *"/, "", nm)
-                sub(/"$/, "", nm)
-                if (nm ~ /^reconcile/) next
-                if (!match($0, /"details_url": *"[^"]*"/)) next
-                du = substr($0, RSTART, RLENGTH)
-                sub(/^"details_url": *"/, "", du)
-                sub(/"$/, "", du)
-                if (!match(du, /job\/[0-9]+/)) next
-                jid = substr(du, RSTART, RLENGTH)
-                sub(/^job\//, "", jid)
-                print nm "|" jid
-              }
-            ' "$tmp")
-            rm -f "$tmp"
-            body="$body"$'\n'$'\n'"failed-step-diagnosis:$sha"
-            curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
-              "$api/repos/$repo/issues/$prn/comments" \
-              -d '{"body":"'"$(esc_nl "$body")"'"}' > /dev/null 2>&1 || true
-            echo "posted failed-step diagnosis for $sha"
-          }
-
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            wait_for_board "$head_sha"
-            evaluate "$pr_number" "$head_sha" "$pr_url"
-          else
-            for prn in $(api_get "/repos/$repo/pulls?state=open&per_page=100" | grep -oE '"number": *[0-9]+' | grep -oE '[0-9]+'); do
-              prsha="$(api_get "/repos/$repo/pulls/$prn" | grep -oE '"head": *\{[^}]*' | grep -oE '"sha": *"[0-9a-f]{40}"' | head -1 | grep -oE '[0-9a-f]{40}' || true)"
-              [ -n "$prsha" ] || continue
-              evaluate "$prn" "$prsha" "https://github.com/$repo/pull/$prn"
-            done
+    - name: Follow the local lane and stand down when it carries
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+        for i in $(seq 1 70); do
+          local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .status')
+          local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .conclusion')
+          if [ "$local_status" = "queued" ]; then
+            echo "local lane queued - carrying the reconcile"
+            exit 0
           fi
-
+          if [ "$local_status" = "completed" ]; then
+            if [ "$local_conclusion" = "success" ]; then
+              own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-hosted") | .id')
+              echo "local lane succeeded - standing down"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate pass"
+              sleep 30
+              exit 0
+            fi
+            echo "local lane concluded $local_conclusion - carrying the reconcile"
+            exit 0
+          fi
+          sleep 30
+        done
+        echo "local lane still in progress after the follow window - carrying the reconcile"
+    - name: Checkout the reconciler
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event_name == 'pull_request' && github.ref || github.event.repository.default_branch }}
+    - name: Test reconciler and workflow structure
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m unittest discover -s tests -p 'test_*.py' -v
+    - name: Reconcile all_ok status
+      shell: bash
+      run: |
+        set -euo pipefail
+        command -v python3 >/dev/null 2>&1 || { echo '::error::python3 is required'; exit 1; }
+        command -v curl >/dev/null 2>&1 || { echo '::error::curl is required'; exit 1; }
+        python3 .github/scripts/reconcile_all_ok.py
