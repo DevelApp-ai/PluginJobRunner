@@ -11,17 +11,22 @@ namespace JobExecutorTest
     /// </summary>
     public class PluginDirectoryResolverTests
     {
-        private const string Base = "/app";
+        // Generate rooted inputs and expected values with the same platform
+        // normalization as the resolver. This keeps the contract identical on
+        // Linux and Windows instead of hard-coding Unix separators.
+        private static readonly string Base = Path.GetFullPath("/app");
+        private static readonly string EnvPlugins = Path.GetFullPath("/env-plugins");
+        private static readonly string ConfigPlugins = Path.GetFullPath("/config-plugins");
 
         [Fact]
         public void EnvironmentVariable_TakesPrecedence_OverConfigValue()
         {
             var resolved = PluginDirectoryResolver.Resolve(
-                environmentValue: "/env-plugins",
-                configValue: "/config-plugins",
+                environmentValue: EnvPlugins,
+                configValue: ConfigPlugins,
                 currentDirectory: Base);
 
-            Assert.Equal("/env-plugins", resolved);
+            Assert.Equal(EnvPlugins, resolved);
         }
 
         [Fact]
@@ -29,10 +34,10 @@ namespace JobExecutorTest
         {
             var resolved = PluginDirectoryResolver.Resolve(
                 environmentValue: null,
-                configValue: "/config-plugins",
+                configValue: ConfigPlugins,
                 currentDirectory: Base);
 
-            Assert.Equal("/config-plugins", resolved);
+            Assert.Equal(ConfigPlugins, resolved);
         }
 
         [Fact]
@@ -41,9 +46,9 @@ namespace JobExecutorTest
             var resolved = PluginDirectoryResolver.Resolve(
                 environmentValue: null,
                 configValue: "Plugins",
-                currentDirectory: "/app");
+                currentDirectory: Base);
 
-            Assert.Equal("/app/Plugins", resolved);
+            Assert.Equal(UnderBase("Plugins"), resolved);
             Assert.True(Path.IsPathRooted(resolved));
         }
 
@@ -53,9 +58,9 @@ namespace JobExecutorTest
             var resolved = PluginDirectoryResolver.Resolve(
                 environmentValue: null,
                 configValue: null,
-                currentDirectory: "/app");
+                currentDirectory: Base);
 
-            Assert.Equal("/app/Plugins", resolved);
+            Assert.Equal(UnderBase("Plugins"), resolved);
         }
 
         [Fact]
@@ -63,10 +68,10 @@ namespace JobExecutorTest
         {
             var resolved = PluginDirectoryResolver.Resolve(
                 environmentValue: "  ",
-                configValue: "/config-plugins",
+                configValue: ConfigPlugins,
                 currentDirectory: Base);
 
-            Assert.Equal("/config-plugins", resolved);
+            Assert.Equal(ConfigPlugins, resolved);
         }
 
         [Fact]
@@ -74,10 +79,15 @@ namespace JobExecutorTest
         {
             var resolved = PluginDirectoryResolver.Resolve(
                 environmentValue: "env-plugins",
-                configValue: "/config-plugins",
-                currentDirectory: "/app");
+                configValue: ConfigPlugins,
+                currentDirectory: Base);
 
-            Assert.Equal("/app/env-plugins", resolved);
+            Assert.Equal(UnderBase("env-plugins"), resolved);
+        }
+
+        private static string UnderBase(string folder)
+        {
+            return Path.GetFullPath(Path.Combine(Base, folder));
         }
     }
 }
