@@ -69,8 +69,41 @@ jobs:
         
     # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
     # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
-    - name: Configure GitHub Packages feed
-      run: dotnet nuget add source --username ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github-packages https://nuget.pkg.github.com/DevelApp-ai/index.json
+    - name: Add GitHub Packages source
+      # (persistent-runner idempotency, z13 rollout): the shared z13 runner has
+      # this feed registered under the generic name 'Source' (written by
+      # setup-dotnet's source-url option), and 'dotnet nuget add source' exits 1
+      # with 'already added' when the feed URL exists under ANY name. SDK 9's
+      # 'list source' prints TWO lines per source, so extract the source NAME
+      # of every entry whose URL matches the feed (handling both list
+      # formats), remove them all, then add ours fresh with the rotating
+      # GITHUB_TOKEN.
+      run: |
+        set -euo pipefail
+        feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
+        names=$({ dotnet nuget list source 2>/dev/null || true; } | awk -v u="$feed" '
+          { lines[NR] = $0 }
+          END {
+            for (i = 1; i <= NR; i++) {
+              if (index(lines[i], u) == 0) continue
+              name = ""
+              if (lines[i] ~ /^[[:space:]]*[0-9]+\./) {
+                s = lines[i]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*<.*$/, "", s); name = s
+              } else if (i > 1) {
+                s = lines[i-1]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*\[.*$/, "", s); name = s
+              }
+              if (name != "") print name
+            }
+          }')
+        echo "$names" | while IFS= read -r n; do
+            [ -n "$n" ] && dotnet nuget remove source "$n" 2>/dev/null || true
+          done || true
+        dotnet nuget remove source develapp-github 2>/dev/null || true
+        dotnet nuget add source "$feed" \
+          --name develapp-github \
+          --username DevelApp-ai \
+          --password "${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}" \
+          --store-password-in-clear-text
 
     - name: Restore dependencies
       run: set -o pipefail; dotnet restore 2>&1 | tee restore.log
@@ -138,8 +171,41 @@ jobs:
         
     # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
     # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
-    - name: Configure GitHub Packages feed
-      run: dotnet nuget add source --username ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github-packages https://nuget.pkg.github.com/DevelApp-ai/index.json
+    - name: Add GitHub Packages source
+      # (persistent-runner idempotency, z13 rollout): the shared z13 runner has
+      # this feed registered under the generic name 'Source' (written by
+      # setup-dotnet's source-url option), and 'dotnet nuget add source' exits 1
+      # with 'already added' when the feed URL exists under ANY name. SDK 9's
+      # 'list source' prints TWO lines per source, so extract the source NAME
+      # of every entry whose URL matches the feed (handling both list
+      # formats), remove them all, then add ours fresh with the rotating
+      # GITHUB_TOKEN.
+      run: |
+        set -euo pipefail
+        feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
+        names=$({ dotnet nuget list source 2>/dev/null || true; } | awk -v u="$feed" '
+          { lines[NR] = $0 }
+          END {
+            for (i = 1; i <= NR; i++) {
+              if (index(lines[i], u) == 0) continue
+              name = ""
+              if (lines[i] ~ /^[[:space:]]*[0-9]+\./) {
+                s = lines[i]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*<.*$/, "", s); name = s
+              } else if (i > 1) {
+                s = lines[i-1]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*\[.*$/, "", s); name = s
+              }
+              if (name != "") print name
+            }
+          }')
+        echo "$names" | while IFS= read -r n; do
+            [ -n "$n" ] && dotnet nuget remove source "$n" 2>/dev/null || true
+          done || true
+        dotnet nuget remove source develapp-github 2>/dev/null || true
+        dotnet nuget add source "$feed" \
+          --name develapp-github \
+          --username DevelApp-ai \
+          --password "${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}" \
+          --store-password-in-clear-text
 
     - name: Restore dependencies
       run: set -o pipefail; dotnet restore 2>&1 | tee restore.log
