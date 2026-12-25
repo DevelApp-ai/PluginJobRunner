@@ -105,8 +105,8 @@ jobs:
 
           esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
 
-# esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
-esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
+          # esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
+          esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
 
           diagnose() {
             local msg="$1" target="${2:-}"
@@ -422,8 +422,8 @@ esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ print
 
           esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
 
-# esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
-esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
+          # esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
+          esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
 
           diagnose() {
             local msg="$1" target="${2:-}"
