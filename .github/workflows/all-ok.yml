@@ -105,6 +105,9 @@ jobs:
 
           esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
 
+# esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
+esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
+
           diagnose() {
             local msg="$1" target="${2:-}"
             echo "::error::all_ok reconciler: $msg"
@@ -316,6 +319,14 @@ jobs:
                 }
               ' | paste -sd, -)"
               body="$body"$'\n'"- $nm: failed step(s) ${fsteps:-none listed - job-level failure}"
+              errlog="$(curl -sSL -H "$auth" -H "$accept" \
+                "$api/repos/$repo/actions/jobs/$jid/logs" 2>/dev/null \
+                | grep -B 3 -A 10 '##\[error\]' | head -30 || true)"
+              if [ -n "$errlog" ]; then
+                body="$body"$'\n'"~~~"
+                body="$body"$'\n'"$errlog"
+                body="$body"$'\n'"~~~"
+              fi
             done < <(awk '
               BEGIN { RS = "{" }
               {
@@ -339,7 +350,7 @@ jobs:
             body="$body"$'\n'$'\n'"failed-step-diagnosis:$sha"
             curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
               "$api/repos/$repo/issues/$prn/comments" \
-              -d '{"body":"'"$(esc "$body")"'"}' > /dev/null 2>&1 || true
+              -d '{"body":"'"$(esc_nl "$body")"'"}' > /dev/null 2>&1 || true
             echo "posted failed-step diagnosis for $sha"
           }
 
@@ -411,6 +422,9 @@ jobs:
 
           esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' ' | tr -d '\r'; }
 
+# esc_nl: JSON-escape but KEEP newlines (\\n escapes) so diagnosis comments stay readable
+esc_nl() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk '{ printf "%s\\n", $0 }' | tr -d '\r'; }
+
           diagnose() {
             local msg="$1" target="${2:-}"
             echo "::error::all_ok reconciler: $msg"
@@ -622,6 +636,14 @@ jobs:
                 }
               ' | paste -sd, -)"
               body="$body"$'\n'"- $nm: failed step(s) ${fsteps:-none listed - job-level failure}"
+              errlog="$(curl -sSL -H "$auth" -H "$accept" \
+                "$api/repos/$repo/actions/jobs/$jid/logs" 2>/dev/null \
+                | grep -B 3 -A 10 '##\[error\]' | head -30 || true)"
+              if [ -n "$errlog" ]; then
+                body="$body"$'\n'"~~~"
+                body="$body"$'\n'"$errlog"
+                body="$body"$'\n'"~~~"
+              fi
             done < <(awk '
               BEGIN { RS = "{" }
               {
@@ -645,7 +667,7 @@ jobs:
             body="$body"$'\n'$'\n'"failed-step-diagnosis:$sha"
             curl -sS -X POST -H "$auth" -H "$accept" -H "Content-Type: application/json" \
               "$api/repos/$repo/issues/$prn/comments" \
-              -d '{"body":"'"$(esc "$body")"'"}' > /dev/null 2>&1 || true
+              -d '{"body":"'"$(esc_nl "$body")"'"}' > /dev/null 2>&1 || true
             echo "posted failed-step diagnosis for $sha"
           }
 
