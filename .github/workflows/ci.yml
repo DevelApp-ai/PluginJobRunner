@@ -6,47 +6,87 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+env:
+  DOTNET_VERSION: '10.0.x'
+  SOLUTION: PluginJobRunner.sln
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # Keep the Danish-locale Z13 machine consistent with hosted runners.
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
+
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
+  build-and-test-z13a:
+    name: build-and-test-z13a
+    runs-on: [self-hosted, z13-a]
+    timeout-minutes: 45
     permissions:
       contents: read
       pull-requests: write
       actions: read
       packages: read
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v5
-      
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '10.0.x'
-        
-    # DevelApp.RuntimePluggableClassFactory >= 2.1.1 is published to the org's GitHub
-    # Packages feed (not NuGet.org); authenticate the feed so restore can resolve it.
-    - name: Configure GitHub Packages feed
-      run: dotnet nuget add source --username ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github-packages https://nuget.pkg.github.com/DevelApp-ai/index.json
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
+    - name: Add GitHub Packages source
+      shell: bash
+      run: |
+        set -euo pipefail
+        feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
+        names=$({ dotnet nuget list source 2>/dev/null || true; } | awk -v u="$feed" '
+          { lines[NR] = $0 }
+          END {
+            for (i = 1; i <= NR; i++) {
+              if (index(lines[i], u) == 0) continue
+              name = ""
+              if (lines[i] ~ /^[[:space:]]*[0-9]+\./) {
+                s = lines[i]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*<.*$/, "", s); name = s
+              } else if (i > 1) {
+                s = lines[i-1]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*\[.*$/, "", s); name = s
+              }
+              if (name != "") print name
+            }
+          }')
+        echo "$names" | while IFS= read -r n; do
+            [ -n "$n" ] && dotnet nuget remove source "$n" 2>/dev/null || true
+          done || true
+        dotnet nuget remove source develapp-github 2>/dev/null || true
+        dotnet nuget add source "$feed" \
+          --name develapp-github \
+          --username DevelApp-ai \
+          --password "${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}" \
+          --store-password-in-clear-text
 
     - name: Restore dependencies
-      run: set -o pipefail; dotnet restore 2>&1 | tee restore.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet restore "${{ env.SOLUTION }}" 2>&1 | tee restore.log
+
     - name: Build solution
-      run: set -o pipefail; dotnet build --no-restore --configuration Release 2>&1 | tee build.log
-      
+      shell: bash
+      run: set -o pipefail; dotnet build "${{ env.SOLUTION }}" --no-restore --configuration Release 2>&1 | tee build.log
+
     - name: Run tests
-      run: set -o pipefail; dotnet test --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
+      shell: bash
+      run: set -o pipefail; dotnet test "${{ env.SOLUTION }}" --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
 
     - name: Report failure details to PR
       if: failure() && github.event_name == 'pull_request'
       uses: actions/github-script@v8
+      env:
+        LANE_NAME: build-and-test-z13a
       with:
         script: |
-          let body = 'build-and-test failed. Step results:';
+          let body = process.env.LANE_NAME + ' failed. Step results:';
           try {
             const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId });
-            const job = (jobs.data.jobs || []).find(function (j) { return j.name === 'build-and-test' || j.name.indexOf('build-and-test (') === 0; }) || jobs.data.jobs[0];
+            const job = (jobs.data.jobs || []).find(function (j) { return j.name === process.env.LANE_NAME; });
             if (job) { for (const step of job.steps || []) { body += '\n- ' + step.name + ': **' + step.conclusion + '**'; } }
           } catch (e) { body += '\nlistJobs error: ' + e; }
           const fs = require('fs');
@@ -54,8 +94,125 @@ jobs:
             try {
               let lines = fs.readFileSync(lf, 'utf8').trim().split('\n');
               if (lf === 'build.log') {
-                // The build log is flooded with CS8632 nullable warnings; surface
-                // the actual compile errors so the PR report is actionable.
+                const errs = lines.filter(function (l) { return /: error |: fatal error|Build FAILED|error [A-Z]/.test(l); });
+                if (errs.length > 0) lines = errs;
+              }
+              body += '\n<details><summary>' + lf + ' (tail)</summary>\n\n~~~\n' + lines.slice(-80).join('\n') + '\n~~~\n</details>';
+            } catch (e) { body += '\n(no ' + lf + ': ' + e + ')'; }
+          }
+          body += '\n_commit: ' + context.sha.slice(0, 8) + ' | run: ' + context.runId;
+          try { await core.summary.addRaw(body).write(); } catch (e) {}
+          await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body: body });
+
+  build-and-test-hosted:
+    name: build-and-test-hosted
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+      packages: read
+    steps:
+    - name: Follow the local lane and stand down when it carries
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+        for i in $(seq 1 60); do
+          local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .status')
+          local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .conclusion')
+          if [ "$local_status" = "queued" ]; then
+            echo "local lane queued - carrying the suite"
+            exit 0
+          fi
+          if [ "$local_status" = "completed" ]; then
+            if [ "$local_conclusion" = "success" ]; then
+              own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-hosted") | .id')
+              echo "local lane succeeded - standing down"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate pass"
+              sleep 30
+              exit 0
+            fi
+            echo "local lane concluded $local_conclusion - carrying the suite"
+            exit 0
+          fi
+          sleep 30
+        done
+        echo "local lane still in progress after the follow window - carrying the suite"
+
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+
+    - name: Add GitHub Packages source
+      shell: bash
+      run: |
+        set -euo pipefail
+        feed="https://nuget.pkg.github.com/DevelApp-ai/index.json"
+        names=$({ dotnet nuget list source 2>/dev/null || true; } | awk -v u="$feed" '
+          { lines[NR] = $0 }
+          END {
+            for (i = 1; i <= NR; i++) {
+              if (index(lines[i], u) == 0) continue
+              name = ""
+              if (lines[i] ~ /^[[:space:]]*[0-9]+\./) {
+                s = lines[i]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*<.*$/, "", s); name = s
+              } else if (i > 1) {
+                s = lines[i-1]; sub(/^[[:space:]]*[0-9]+\.[[:space:]]*/, "", s); sub(/[[:space:]]*\[.*$/, "", s); name = s
+              }
+              if (name != "") print name
+            }
+          }')
+        echo "$names" | while IFS= read -r n; do
+            [ -n "$n" ] && dotnet nuget remove source "$n" 2>/dev/null || true
+          done || true
+        dotnet nuget remove source develapp-github 2>/dev/null || true
+        dotnet nuget add source "$feed" \
+          --name develapp-github \
+          --username DevelApp-ai \
+          --password "${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}" \
+          --store-password-in-clear-text
+
+    - name: Restore dependencies
+      shell: bash
+      run: set -o pipefail; dotnet restore "${{ env.SOLUTION }}" 2>&1 | tee restore.log
+
+    - name: Build solution
+      shell: bash
+      run: set -o pipefail; dotnet build "${{ env.SOLUTION }}" --no-restore --configuration Release 2>&1 | tee build.log
+
+    - name: Run tests
+      shell: bash
+      run: set -o pipefail; dotnet test "${{ env.SOLUTION }}" --no-build --configuration Release --verbosity normal 2>&1 | tee test.log
+
+    - name: Report failure details to PR
+      if: failure() && github.event_name == 'pull_request'
+      uses: actions/github-script@v8
+      env:
+        LANE_NAME: build-and-test-hosted
+      with:
+        script: |
+          let body = process.env.LANE_NAME + ' failed. Step results:';
+          try {
+            const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId });
+            const job = (jobs.data.jobs || []).find(function (j) { return j.name === process.env.LANE_NAME; });
+            if (job) { for (const step of job.steps || []) { body += '\n- ' + step.name + ': **' + step.conclusion + '**'; } }
+          } catch (e) { body += '\nlistJobs error: ' + e; }
+          const fs = require('fs');
+          for (const lf of ['restore.log', 'build.log', 'test.log']) {
+            try {
+              let lines = fs.readFileSync(lf, 'utf8').trim().split('\n');
+              if (lf === 'build.log') {
                 const errs = lines.filter(function (l) { return /: error |: fatal error|Build FAILED|error [A-Z]/.test(l); });
                 if (errs.length > 0) lines = errs;
               }

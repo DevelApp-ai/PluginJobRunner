@@ -1,14 +1,117 @@
-# all_ok merge gate - phase 1 placeholder.
-# See DevelApp-Repo-Global #100 (decision) and #103 (tracking).
-# Phase 2 wires this job into each repo PR workflow(s) with needs: [all PR jobs];
-# this standalone file is then removed where CI exists (single workflow run per PR).
-name: all_ok
+name: all-ok
+
+# One all_ok commit status for the PR head. The Z13 lane is primary and the
+# hosted lane is its fallback. The shared Python classifier requires real
+# build/test and CodeQL evidence; missing or skipped required lanes are
+# pending, never vacuous green. pull_request edited is intentional: it lets a
+# PR-body update retrigger the branch reconciler after the other checks finish.
+# check_run and scheduled runs execute the trusted default-branch version.
+
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
+  check_run:
+    types: [completed]
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: all-ok-reconcile-${{ github.event.pull_request.number || 'backstop' }}
+  cancel-in-progress: true
+
 jobs:
-  all_ok:
-    name: all_ok
-    runs-on: ubuntu-latest
+  reconcile-z13a-linux:
+    name: reconcile-z13a-linux
+    runs-on: [self-hosted, z13-a-linux]
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      checks: read
+      statuses: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALL_OK_WAIT_SECONDS: '1500'
+      ALL_OK_POLL_SECONDS: '30'
     steps:
-      - name: all_ok gate (placeholder)
-        run: echo "all_ok placeholder present; PR-job wiring pending (#103)"
+    - name: Checkout the reconciler
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event_name == 'pull_request' && github.ref || github.event.repository.default_branch }}
+    - name: Test reconciler and workflow structure
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m unittest discover -s tests -p 'test_*.py' -v
+    - name: Reconcile all_ok status
+      shell: bash
+      run: |
+        set -euo pipefail
+        command -v python3 >/dev/null 2>&1 || { echo '::error::python3 is required'; exit 1; }
+        command -v curl >/dev/null 2>&1 || { echo '::error::curl is required'; exit 1; }
+        python3 .github/scripts/reconcile_all_ok.py
+
+  reconcile-hosted:
+    name: reconcile-hosted
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      checks: read
+      statuses: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALL_OK_WAIT_SECONDS: '1500'
+      ALL_OK_POLL_SECONDS: '30'
+    steps:
+    - name: Follow the local lane and stand down when it carries
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+        for i in $(seq 1 70); do
+          local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .status')
+          local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-z13a-linux") | .conclusion')
+          if [ "$local_status" = "queued" ]; then
+            echo "local lane queued - carrying the reconcile"
+            exit 0
+          fi
+          if [ "$local_status" = "completed" ]; then
+            if [ "$local_conclusion" = "success" ]; then
+              own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "reconcile-hosted") | .id')
+              echo "local lane succeeded - standing down"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate pass"
+              sleep 30
+              exit 0
+            fi
+            echo "local lane concluded $local_conclusion - carrying the reconcile"
+            exit 0
+          fi
+          sleep 30
+        done
+        echo "local lane still in progress after the follow window - carrying the reconcile"
+    - name: Checkout the reconciler
+      uses: actions/checkout@v5
+      with:
+        ref: ${{ github.event_name == 'pull_request' && github.ref || github.event.repository.default_branch }}
+    - name: Test reconciler and workflow structure
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m unittest discover -s tests -p 'test_*.py' -v
+    - name: Reconcile all_ok status
+      shell: bash
+      run: |
+        set -euo pipefail
+        command -v python3 >/dev/null 2>&1 || { echo '::error::python3 is required'; exit 1; }
+        command -v curl >/dev/null 2>&1 || { echo '::error::curl is required'; exit 1; }
+        python3 .github/scripts/reconcile_all_ok.py
