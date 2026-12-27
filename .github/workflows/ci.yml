@@ -15,6 +15,54 @@ env:
   DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
 
 jobs:
+  # Budget gate (v5 local-primary, design live-verified on software-field-guide
+  # PR #180; same rollout as LocalWork #107 / LocalTaskhandler #197): while the
+  # org's hosted Actions minutes are exhausted, every ubuntu-latest/windows-latest
+  # job fails at the orchestrator with "The job was not started because an
+  # Actions budget is preventing further use" and shows red in PR checks. This
+  # gate reads the verdict of the latest completed run of the scheduled
+  # "Hosted fallback probe" (.github/workflows/hosted-probe.yml, cron on main):
+  # budget blocked -> ran=false -> the hosted legs of the race pairs are
+  # SKIPPED (grey), never red; minutes back -> the next probe re-arms them
+  # within ~2h (or instantly via workflow_dispatch after merge). The gate runs
+  # on z13-a, never on z13-a-linux: the linux runners are the deep build
+  # queue, and a gate stuck behind that queue would deadlock every PR.
+  hosted-fallback-armed:
+    name: hosted-fallback-armed
+    runs-on: [self-hosted, z13-a]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ran: ${{ steps.probe.outputs.ran }}
+    steps:
+      - name: Read latest hosted-probe verdict
+        id: probe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ran=false
+          run_id="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/hosted-probe.yml/runs?per_page=1&status=completed" \
+            | grep -oE '"id": *[0-9]+' | head -1 | grep -oE '[0-9]+' || true)"
+          if [ -n "$run_id" ]; then
+            conclusion="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" \
+              | awk 'BEGIN { RS = "{" } /"name": *"probe-hosted"/ { print; exit }' \
+              | grep -oE '"conclusion": *"[^"]*"' | head -1 \
+              | sed 's/.*"conclusion": *"//; s/"' || true)"
+            echo "latest probe (run $run_id) concluded: $conclusion"
+            if [ "$conclusion" = "success" ]; then ran=true; fi
+          else
+            echo "no completed hosted-probe run yet - treating hosted as unavailable"
+          fi
+          echo "ran=$ran" >> "$GITHUB_OUTPUT"
+
   build-and-test-z13a:
     name: build-and-test-z13a
     runs-on: [self-hosted, z13-a]
@@ -107,6 +155,8 @@ jobs:
   build-and-test-hosted:
     name: build-and-test-hosted
     runs-on: windows-latest
+    needs: [hosted-fallback-armed]
+    if: needs.hosted-fallback-armed.outputs.ran == 'true'
     timeout-minutes: 60
     permissions:
       contents: read
@@ -222,3 +272,136 @@ jobs:
           body += '\n_commit: ' + context.sha.slice(0, 8) + ' | run: ' + context.runId;
           try { await core.summary.addRaw(body).write(); } catch (e) {}
           await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body: body });
+
+  # all_ok merge gate - Global decision DevelApp-Repo-Global#100, tracking
+  # #103. v5 local-primary: the gate concludes on the z13-a runner with a
+  # gated all_ok-hosted twin that stands down when the local gate carries and
+  # takes over when z13-a is unreachable - so neither a queued-forever hosted
+  # leg nor an exhausted hosted budget can ever block this gate. When the
+  # budget gate skips the hosted leg (ran=false), its needs result reads
+  # 'skipped' and the poll fallback reads the LOCAL lane to a terminal state
+  # - the local lane is the primary carrier.
+  all_ok:
+    name: all_ok
+    needs: [build-and-test-hosted]
+    if: always()
+    timeout-minutes: 45
+    runs-on: [self-hosted, z13-a]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Any-lane verdict
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # curl+awk only: gh is not assumed on the self-hosted z13-a runner
+          # (same reader the live-verified sfg PR #180 gate uses).
+          jobs="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          hosted='${{ needs.build-and-test-hosted.result }}'
+          if [ "$hosted" = "success" ]; then
+            echo "all_ok - the hosted lane carried the pair"
+            exit 0
+          fi
+          for i in $(seq 1 40); do
+            read -r st cn <<< "$(curl -sS "${auth[@]}" "$jobs" | awk '
+              BEGIN { RS = "{" }
+              {
+                if (!match($0, /"name": *"[^"]*"/)) next
+                nm = substr($0, RSTART, RLENGTH)
+                sub(/^"name": *"/, "", nm); sub(/"$/, "", nm)
+                if (nm != "build-and-test-z13a") next
+                st = "?"; cn = "none"
+                if (match($0, /"status": *"[^"]*"/)) {
+                  st = substr($0, RSTART, RLENGTH); sub(/^"status": *"/, "", st); sub(/"$/, "", st)
+                }
+                if (match($0, /"conclusion": *(null|"[^"]*")/)) {
+                  cn = substr($0, RSTART, RLENGTH); sub(/^"conclusion": */, "", cn); gsub(/"/, "", cn)
+                }
+                print st " " cn; exit
+              }')"
+            if [ "$st" = "completed" ]; then
+              if [ "$cn" = "success" ]; then
+                echo "all_ok - the local lane carried the pair"
+                exit 0
+              fi
+              echo "::error::no lane succeeded (hosted $hosted, local $cn)"
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::local lane never concluded (hosted $hosted)"
+          exit 1
+
+  # Hosted twin of the all_ok gate - gated by the same budget probe as every
+  # hosted leg (budget blocked -> SKIPPED, never red). Follows the local
+  # all_ok lane: local success -> it cancels itself (the local verdict
+  # carries); local failure or an unreachable z13-a -> it carries the verdict.
+  # A local all_ok failure with a green hosted lane self-heals here instead
+  # of blocking the merge.
+  all_ok-hosted:
+    name: all_ok-hosted
+    needs: [hosted-fallback-armed, build-and-test-hosted]
+    if: always() && needs.hosted-fallback-armed.outputs.ran == 'true'
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Follow the local all_ok - stand down when it carries, carry when it cannot
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+          for i in $(seq 1 30); do
+            local_status=$(gh api "$jobs" --jq '.jobs[] | select(.name == "all_ok") | .status')
+            local_conclusion=$(gh api "$jobs" --jq '.jobs[] | select(.name == "all_ok") | .conclusion')
+            if [ "$local_status" = "queued" ]; then
+              echo "local all_ok queued (runner unreachable) - carrying the verdict"
+              exit 0
+            fi
+            if [ "$local_status" = "completed" ]; then
+              if [ "$local_conclusion" = "success" ]; then
+                own_id=$(gh api "$jobs" --jq '.jobs[] | select(.name == "all_ok-hosted") | .id')
+                echo "local all_ok succeeded - standing down (cancelling job $own_id)"
+                gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$own_id/cancel" || echo "cancel denied - carrying a duplicate verdict"
+                sleep 30
+                exit 0
+              fi
+              echo "local all_ok concluded $local_conclusion - carrying the verdict"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "local all_ok still in_progress after the follow window - carrying the verdict"
+      - name: Any-lane verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+          hosted='${{ needs.build-and-test-hosted.result }}'
+          if [ "$hosted" = "success" ]; then
+            echo "all_ok - the hosted lane carried the pair"
+            exit 0
+          fi
+          for i in $(seq 1 40); do
+            s=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .status')
+            if [ "$s" = "completed" ]; then
+              c=$(gh api "$jobs" --jq '.jobs[] | select(.name == "build-and-test-z13a") | .conclusion')
+              if [ "$c" = "success" ]; then
+                echo "all_ok - the local lane carried the pair"
+                exit 0
+              fi
+              echo "::error::no lane succeeded (hosted $hosted, local $c)"
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::local lane never concluded (hosted $hosted)"
+          exit 1
