@@ -336,6 +336,7 @@ namespace JobExecutorTest
                     .AddLogging()
                     .BuildServiceProvider();
                 var context = new DefaultHttpContext { RequestServices = services };
+                context.Request.Method = HttpMethods.Get;
                 context.Request.Path = path;
                 context.Connection.RemoteIpAddress = remoteAddress == null
                     ? null
