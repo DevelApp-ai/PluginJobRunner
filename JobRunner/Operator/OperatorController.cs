@@ -13,8 +13,9 @@ using System.Threading.Tasks;
 namespace JobRunner.Operator
 {
     /// <summary>
-    /// Default-off, read-only operator evidence. Browser authentication and all
-    /// mutating controls are deliberately outside this slice.
+    /// Default-off, read-only operator evidence. Browser shell authentication is
+    /// handled by the operator middleware pipeline. Mutating controls remain outside
+    /// these endpoints.
     /// </summary>
     [Route("api/operator")]
     [ApiController]
@@ -74,6 +75,7 @@ namespace JobRunner.Operator
             [FromQuery] string? triggerId = null,
             [FromQuery] string? emittedBy = null,
             [FromQuery] string? executor = null,
+            [FromQuery] JobStatus? jobStatus = null,
             CancellationToken cancellationToken = default)
         {
             if (page < 1 || page > MaximumPage)
@@ -84,6 +86,11 @@ namespace JobRunner.Operator
             if (pageSize < 1 || pageSize > MaximumPageSize)
             {
                 return BadRequest(Problem("pageSize must be between 1 and " + MaximumPageSize + "."));
+            }
+
+            if (jobStatus.HasValue && !Enum.IsDefined(typeof(JobStatus), jobStatus.Value))
+            {
+                return BadRequest(Problem("jobStatus must be a defined JobStatus value."));
             }
 
             ProblemDetails? filterProblem =
@@ -115,6 +122,12 @@ namespace JobRunner.Operator
             if (executor != null)
             {
                 query = query.Where(job => job.JobExecutor == executor);
+            }
+
+            if (jobStatus.HasValue)
+            {
+                JobStatus status = jobStatus.Value;
+                query = query.Where(job => job.JobStatus == status);
             }
 
             int totalCount = await query.CountAsync(cancellationToken);

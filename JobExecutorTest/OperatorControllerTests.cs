@@ -153,6 +153,32 @@ namespace JobExecutorTest
         }
 
         [Fact]
+        public async Task Jobs_JobStatusFilterReturnsOnlyMatchingRows()
+        {
+            using var context = CreateContext();
+            using var provider = HealthProvider();
+            var controller = CreateController(context, provider);
+            var enqueued = new DateTime(2026, 12, 25, 10, 0, 0, DateTimeKind.Utc);
+            var first = CreateJob(1, enqueued, "one");
+            var second = CreateJob(2, enqueued.AddMinutes(1), "two");
+            second.JobStatus = JobStatus.Failed;
+            context.Job.AddRange(first, second);
+            await context.SaveChangesAsync();
+
+            var failed = OkValue(await controller.GetJobs(
+                jobStatus: JobStatus.Failed,
+                cancellationToken: CancellationToken.None));
+            var pending = OkValue(await controller.GetJobs(
+                jobStatus: JobStatus.Pending,
+                cancellationToken: CancellationToken.None));
+
+            Assert.Equal(2, failed.Items.Single().JobId);
+            Assert.Equal(JobStatus.Failed, failed.Items.Single().JobStatus);
+            Assert.Equal(1, failed.TotalCount);
+            Assert.Empty(pending.Items);
+        }
+
+        [Fact]
         public async Task Jobs_InvalidPagingAndFiltersReturnBadRequest()
         {
             using var context = CreateContext();
@@ -167,6 +193,7 @@ namespace JobExecutorTest
             ExpectBadRequest(await controller.GetJobs(triggerId: new string('x', 451), cancellationToken: CancellationToken.None));
             ExpectBadRequest(await controller.GetJobs(emittedBy: new string('x', 257), cancellationToken: CancellationToken.None));
             ExpectBadRequest(await controller.GetJobs(executor: new string('x', 257), cancellationToken: CancellationToken.None));
+            ExpectBadRequest(await controller.GetJobs(jobStatus: (JobStatus)999, cancellationToken: CancellationToken.None));
         }
 
         [Fact]
