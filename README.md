@@ -85,6 +85,16 @@ Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be
     readinessProbe:
       httpGet: { path: /health/ready, port: 8080 }
 
+### Default-off operator evidence API (PJR #46)
+
+Every `/api/operator` route returns 404 while `OperatorUi:Enabled` is `false`, which is the production default. Setting `OperatorUi__Enabled=true` exposes only the read-only evidence endpoints below. The existing `ApiKey` header middleware still runs after the feature-flag middleware, so enabling the flag does not bypass or replace authentication. This slice adds no browser authentication and no mutation route.
+
+* `GET /api/operator/overview` returns real aggregate, liveness and readiness health evidence. Entries retain status, tags, description, data, duration and exception evidence. Degraded is not flattened to Healthy or Unhealthy, and an empty liveness/readiness group is Degraded with an explanation.
+* `GET /api/operator/jobs` returns the job ledger with deterministic Enqueued-descending/JobId-descending paging. `page` defaults to 1 (maximum 1,000,000), `pageSize` defaults to 50 (maximum 200), and exact `correlationId`, `triggerId`, `emittedBy` and `executor` filters are available. Invalid paging or filter values return 400.
+* `GET /api/operator/jobs/{id}` returns one job's detail. Raw `JobData` is confined to this authenticated detail response; list items never contain it. Both list and detail retain the execution message and schedule/correlation evidence.
+
+`OperatorUi:Enabled` is a temporary rollout flag under DevelApp-Repo-Global #111. Remove the flag and its configuration after the full operator UI rollout instead of leaving it indefinitely.
+
 ### Automatic database migration (PJR #31)
 
 The runner applies its EF Core migrations automatically at host startup, **before Kestrel accepts requests**, in every environment (on by default; Lars's decision 2026-11-30). `MigrateAsync` creates the database if it does not exist yet, so a fresh PostgreSQL deployment (the rig's PostgreSQL pod, a local `docker run postgres`) needs no external schema step. With no pending migrations the pass is a no-op, so pod restarts (the chaos/checkpoint suite's restart case) migrate nothing and start immediately.

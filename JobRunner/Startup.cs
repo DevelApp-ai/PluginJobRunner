@@ -41,6 +41,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Quartz.Impl;
 using Quartz.Spi;
 using JobRunner.Quartz;
+using JobRunner.Operator;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace JobRunner
@@ -388,6 +389,7 @@ namespace JobRunner
 
             app.UseAuthorization();
 
+            app.UseMiddleware<OperatorUiMiddleware>();
             app.UseMiddleware<ApiKeyMiddleware>();
             app.UseRateLimiter();
 
