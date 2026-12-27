@@ -1,8 +1,8 @@
 namespace JobRunner.Operator
 {
     /// <summary>
-    /// Static A-shell assets. The shell has no example-data mode: every evidence
-    /// value is loaded from the same-origin operator APIs or shown as unavailable.
+    /// Static operator assets. Every evidence value is loaded from same-origin
+    /// read-only operator APIs or shown as unavailable. No example-data mode exists.
     /// </summary>
     internal static class OperatorShellContent
     {
@@ -31,8 +31,8 @@ namespace JobRunner.Operator
                 <nav class="nav" aria-label="Operator sections">
                     <a href="#health">Health</a>
                     <a href="#exceptions">Exceptions</a>
-                    <a href="#selected-job">Selected job</a>
-                    <button type="button" disabled title="No verified mutation contract">PROPOSED actions</button>
+                    <a href="#ledger">Job ledger</a>
+                    <a href="#selected-job">Job detail</a>
                 </nav>
                 <main id="main-content" tabindex="-1">
                     <p class="notice"><strong>CURRENT</strong> labels live API evidence. <strong>PROPOSED</strong> labels unavailable controls, never example data presented as live.</p>
@@ -57,12 +57,55 @@ namespace JobRunner.Operator
                         <div data-role="content" hidden></div>
                     </section>
 
-                    <section id="selected-job" class="panel" data-state="empty" tabindex="-1" aria-labelledby="selected-job-title">
+                    <section id="ledger" class="panel" data-state="loading" tabindex="-1" aria-labelledby="ledger-title">
                         <div class="section-heading">
-                            <h2 id="selected-job-title">Selected-job summary</h2>
+                            <h2 id="ledger-title">Job ledger</h2>
                             <span class="badge current">CURRENT ledger</span>
                         </div>
-                        <p data-role="status" class="status" aria-live="polite">Select a failed job to load its summary.</p>
+                        <p id="ledger-note" class="section-note">Pending, Running, Success and Failed are stored ledger values. The current synchronous execute endpoints are not presented as a durable queue. Filters are exact and run on the server.</p>
+                        <form id="ledger-filters" class="filter-form" aria-describedby="ledger-note" autocomplete="off">
+                            <div class="filter-field">
+                                <label for="filter-correlation">Correlation ID</label>
+                                <input id="filter-correlation" name="correlationId" type="text" maxlength="128">
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-trigger">Trigger ID</label>
+                                <input id="filter-trigger" name="triggerId" type="text" maxlength="450">
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-emitted-by">Emitted by</label>
+                                <input id="filter-emitted-by" name="emittedBy" type="text" maxlength="256">
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-executor">Executor</label>
+                                <input id="filter-executor" name="executor" type="text" maxlength="256">
+                            </div>
+                            <div class="filter-field">
+                                <label for="filter-job-status">Stored status</label>
+                                <select id="filter-job-status" name="jobStatus">
+                                    <option value="">All statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Running">Running</option>
+                                    <option value="Success">Success</option>
+                                    <option value="Failed">Failed</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions">
+                                <button type="submit">Apply filters</button>
+                                <button id="clear-filters" type="button">Clear filters</button>
+                            </div>
+                        </form>
+                        <p data-role="status" class="status" aria-live="polite">Loading job ledger...</p>
+                        <div data-role="content" hidden></div>
+                    </section>
+
+                    <section id="selected-job" class="panel" data-state="empty" tabindex="-1" aria-labelledby="selected-job-title">
+                        <div class="section-heading">
+                            <h2 id="selected-job-title">Job correlation and evidence detail</h2>
+                            <span class="badge current">CURRENT ledger</span>
+                        </div>
+                        <p class="section-note">Correlation, emitter, trigger and schedule metadata come from the selected stored row. Raw JobExecutionMessage appears before the proposed-action area. Missing values remain Not recorded.</p>
+                        <p data-role="status" class="status" aria-live="polite">Select a ledger or failed-queue job to load its evidence.</p>
                         <div data-role="content" hidden></div>
                     </section>
 
@@ -71,8 +114,8 @@ namespace JobRunner.Operator
                             <h2 id="proposed-title">Safety controls</h2>
                             <span class="badge proposed">PROPOSED</span>
                         </div>
-                        <p>Pause, resume, abort, retry, schedule editing, plugin refresh and circuit reset have no verified mutation contract in this slice.</p>
-                        <button type="button" disabled>Mutation controls unavailable</button>
+                        <p>Pause, resume, abort, retry, schedule editing, plugin refresh and circuit reset have no verified mutation contract in this slice. Delete row is a separate destructive action, is never labeled Abort, and is not exposed here.</p>
+                        <button type="button" disabled title="No verified mutation contract">Mutation controls unavailable</button>
                     </section>
                 </main>
                 <footer>Read-only shell. Login and logout are owned by the trusted reverse proxy.</footer>
@@ -103,7 +146,7 @@ namespace JobRunner.Operator
                 color: var(--text);
                 font: 1rem/1.5 system-ui, sans-serif;
             }
-            button, a { font: inherit; }
+            button, a, input, select { font: inherit; }
             button {
                 border: 1px solid var(--border);
                 border-radius: .35rem;
@@ -113,6 +156,14 @@ namespace JobRunner.Operator
                 cursor: pointer;
             }
             button:disabled { cursor: not-allowed; opacity: .6; }
+            input, select {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: .35rem;
+                padding: .55rem .65rem;
+                background: var(--background);
+                color: var(--text);
+            }
             a { color: var(--accent); }
             :focus-visible {
                 outline: 3px solid var(--focus);
@@ -221,6 +272,48 @@ namespace JobRunner.Operator
             .job-title, .job-meta { display: block; }
             .job-meta { color: var(--muted); }
             .pagination { margin-top: 1rem; }
+            .page-summary { color: var(--muted); }
+            .filter-form {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+                gap: .8rem;
+                align-items: end;
+                margin-block: 1rem;
+            }
+            .filter-field {
+                display: flex;
+                min-width: 0;
+                flex-direction: column;
+                gap: .3rem;
+            }
+            .filter-field label { color: var(--muted); font-weight: 700; }
+            .filter-actions {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: .6rem;
+            }
+            .table-scroll { max-width: 100%; overflow-x: auto; }
+            .ledger-table {
+                width: 100%;
+                min-width: 52rem;
+                border-collapse: collapse;
+            }
+            .ledger-table caption {
+                padding-bottom: .6rem;
+                color: var(--muted);
+                text-align: left;
+            }
+            .ledger-table th, .ledger-table td {
+                border-bottom: 1px solid var(--border);
+                padding: .6rem;
+                text-align: left;
+                vertical-align: top;
+                overflow-wrap: anywhere;
+            }
+            .ledger-table thead th { color: var(--muted); }
+            .ledger-table tbody th { font-weight: 400; }
+            .ledger-job-button { white-space: nowrap; }
             .detail-list {
                 display: grid;
                 grid-template-columns: minmax(10rem, 1fr) 2fr;
@@ -241,6 +334,7 @@ namespace JobRunner.Operator
             }
             @media (max-width: 600px) {
                 .topbar { align-items: flex-start; flex-direction: column; }
+                .filter-form { grid-template-columns: 1fr; }
                 .detail-list { grid-template-columns: 1fr; }
                 .detail-list dd { margin-bottom: .6rem; }
             }
@@ -254,10 +348,17 @@ namespace JobRunner.Operator
                     exceptionPage: 1,
                     selectionSerial: 0,
                     healthSerial: 0,
-                    exceptionSerial: 0
+                    exceptionSerial: 0,
+                    ledgerSerial: 0,
+                    ledger: null,
+                    selectedJobId: null
                 };
                 var healthStatusNames = ['Healthy', 'Degraded', 'Unhealthy'];
                 var jobStatusNames = ['Pending', 'Running', 'Success', 'Failed'];
+                var ledgerFilterNames = ['correlationId', 'triggerId', 'emittedBy', 'executor', 'jobStatus'];
+                var ledgerPageSize = 25;
+                var maximumLedgerPage = 1000000;
+                var maximumJobId = 2147483647;
 
                 function byId(id) {
                     return document.getElementById(id);
@@ -336,6 +437,101 @@ namespace JobRunner.Operator
                         throw new Error('HTTP ' + response.status);
                     }
                     return response.json();
+                }
+
+                function positiveInteger(value, maximum, fallback) {
+                    if (!/^[1-9][0-9]*$/.test(value || '')) {
+                        return fallback;
+                    }
+                    var parsed = Number(value);
+                    return Number.isSafeInteger(parsed) && parsed <= maximum ? parsed : fallback;
+                }
+
+                function emptyLedger() {
+                    return {
+                        page: 1,
+                        correlationId: '',
+                        triggerId: '',
+                        emittedBy: '',
+                        executor: '',
+                        jobStatus: ''
+                    };
+                }
+
+                function appendLedgerFilters(params, ledger) {
+                    ledgerFilterNames.forEach(function (name) {
+                        if (ledger[name]) {
+                            params.set(name, ledger[name]);
+                        }
+                    });
+                }
+
+                function readLocationState() {
+                    var params = new URLSearchParams(window.location.search);
+                    var ledger = emptyLedger();
+                    ledger.page = positiveInteger(params.get('page'), maximumLedgerPage, 1);
+                    ledgerFilterNames.forEach(function (name) {
+                        ledger[name] = params.get(name) || '';
+                    });
+                    if (ledger.jobStatus && jobStatusNames.indexOf(ledger.jobStatus) < 0) {
+                        ledger.jobStatus = '';
+                    }
+                    return {
+                        ledger: ledger,
+                        selectedJobId: positiveInteger(params.get('job'), maximumJobId, 0)
+                    };
+                }
+
+                function readFilterForm() {
+                    var ledger = emptyLedger();
+                    ledger.correlationId = byId('filter-correlation').value;
+                    ledger.triggerId = byId('filter-trigger').value;
+                    ledger.emittedBy = byId('filter-emitted-by').value;
+                    ledger.executor = byId('filter-executor').value;
+                    ledger.jobStatus = byId('filter-job-status').value;
+                    return ledger;
+                }
+
+                function syncFilterForm() {
+                    if (!state.ledger) {
+                        return;
+                    }
+                    byId('filter-correlation').value = state.ledger.correlationId;
+                    byId('filter-trigger').value = state.ledger.triggerId;
+                    byId('filter-emitted-by').value = state.ledger.emittedBy;
+                    byId('filter-executor').value = state.ledger.executor;
+                    byId('filter-job-status').value = state.ledger.jobStatus;
+                }
+
+                function applyLocationState() {
+                    var locationState = readLocationState();
+                    state.ledger = locationState.ledger;
+                    state.selectedJobId = locationState.selectedJobId || null;
+                    syncFilterForm();
+                }
+
+                function writeLocationState() {
+                    if (!state.ledger) {
+                        return;
+                    }
+                    var params = new URLSearchParams();
+                    params.set('page', String(state.ledger.page));
+                    params.set('pageSize', String(ledgerPageSize));
+                    appendLedgerFilters(params, state.ledger);
+                    if (state.selectedJobId) {
+                        params.set('job', String(state.selectedJobId));
+                    }
+                    var query = params.toString();
+                    var url = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+                    window.history.pushState(null, '', url);
+                }
+
+                function ledgerUrl() {
+                    var params = new URLSearchParams();
+                    params.set('page', String(state.ledger.page));
+                    params.set('pageSize', String(ledgerPageSize));
+                    appendLedgerFilters(params, state.ledger);
+                    return '/api/operator/jobs?' + params.toString();
                 }
 
                 function healthCard(title, group) {
@@ -448,7 +644,7 @@ namespace JobRunner.Operator
                         'span',
                         'job-meta',
                         formatValue(job.jobExecutionMessage)));
-                    button.addEventListener('click', function () { selectJob(job.jobId); });
+                    button.addEventListener('click', function () { selectJob(job.jobId, true, true); });
                     return button;
                 }
 
@@ -514,17 +710,132 @@ namespace JobRunner.Operator
                     }
                 }
 
+                function renderLedger(data) {
+                    var target = sectionContent('ledger');
+                    target.replaceChildren();
+                    var items = Array.isArray(data.items) ? data.items : [];
+                    var scroll = makeElement('div', 'table-scroll');
+                    scroll.tabIndex = 0;
+                    scroll.setAttribute('role', 'region');
+                    scroll.setAttribute('aria-label', 'Job ledger table');
+                    var table = makeElement('table', 'ledger-table');
+                    table.appendChild(makeElement(
+                        'caption',
+                        '',
+                        formatValue(data.totalCount) + ' stored job(s) returned by the current filters.'));
+
+                    var thead = makeElement('thead', '');
+                    var headerRow = makeElement('tr', '');
+                    ['Job', 'Status', 'Enqueued', 'Correlation ID', 'Trigger ID', 'Executor'].forEach(function (label) {
+                        var header = makeElement('th', '', label);
+                        header.setAttribute('scope', 'col');
+                        headerRow.appendChild(header);
+                    });
+                    thead.appendChild(headerRow);
+                    table.appendChild(thead);
+
+                    var tbody = makeElement('tbody', '');
+                    items.forEach(function (job) {
+                        var row = makeElement('tr', '');
+                        var jobHeader = makeElement('th', '');
+                        jobHeader.setAttribute('scope', 'row');
+                        var button = makeElement('button', 'ledger-job-button', 'Job #' + formatValue(job.jobId));
+                        button.type = 'button';
+                        button.setAttribute('aria-label', 'Select job ' + formatValue(job.jobId) + ' evidence');
+                        button.addEventListener('click', function () { selectJob(job.jobId, true, true); });
+                        jobHeader.appendChild(button);
+                        row.appendChild(jobHeader);
+
+                        var statusCell = makeElement('td', '');
+                        statusCell.appendChild(makeElement(
+                            'span',
+                            'badge ' + statusClass(job.jobStatus, jobStatusNames),
+                            statusName(job.jobStatus, jobStatusNames)));
+                        row.appendChild(statusCell);
+                        row.appendChild(makeElement('td', '', formatDate(job.enqueued)));
+                        row.appendChild(makeElement('td', '', formatValue(job.correlationId)));
+                        row.appendChild(makeElement('td', '', formatValue(job.triggerId)));
+                        row.appendChild(makeElement('td', '', formatValue(job.jobExecutor)));
+                        tbody.appendChild(row);
+                    });
+                    table.appendChild(tbody);
+                    scroll.appendChild(table);
+                    target.appendChild(scroll);
+
+                    var currentPage = positiveInteger(String(data.page), maximumLedgerPage, state.ledger.page);
+                    var pagination = makeElement('nav', 'pagination');
+                    pagination.setAttribute('aria-label', 'Job ledger pages');
+                    var previous = makeElement('button', '', 'Previous');
+                    previous.type = 'button';
+                    previous.disabled = !(data.hasPrevious || currentPage > 1);
+                    previous.addEventListener('click', function () {
+                        state.ledger.page = Math.max(1, currentPage - 1);
+                        writeLocationState();
+                        loadLedger(true);
+                    });
+                    var next = makeElement('button', '', 'Next');
+                    next.type = 'button';
+                    next.disabled = !data.hasNext;
+                    next.addEventListener('click', function () {
+                        state.ledger.page = Math.min(maximumLedgerPage, currentPage + 1);
+                        writeLocationState();
+                        loadLedger(true);
+                    });
+                    var pageSummary = data.totalPages === 0
+                        ? 'No pages'
+                        : 'Page ' + formatValue(data.page) + ' of ' + formatValue(data.totalPages);
+                    pagination.appendChild(previous);
+                    pagination.appendChild(makeElement('span', 'page-summary', pageSummary));
+                    pagination.appendChild(next);
+                    target.appendChild(pagination);
+                    showContent('ledger', true);
+
+                    if (items.length === 0) {
+                        setState('ledger', 'empty', 'No jobs match these filters on this page.');
+                    } else {
+                        setState('ledger', 'ready', '');
+                    }
+                }
+
+                async function loadLedger(moveFocus) {
+                    if (!state.ledger) {
+                        return;
+                    }
+                    var serial = ++state.ledgerSerial;
+                    setState('ledger', 'loading', 'Loading job ledger...');
+                    showContent('ledger', false);
+                    try {
+                        var data = await getJson(ledgerUrl());
+                        if (serial !== state.ledgerSerial) {
+                            return;
+                        }
+                        renderLedger(data);
+                        if (moveFocus) {
+                            byId('ledger').focus();
+                        }
+                    } catch (error) {
+                        if (serial !== state.ledgerSerial) {
+                            return;
+                        }
+                        setState('ledger', 'error', 'Job ledger could not be loaded. ' + errorText(error));
+                        showContent('ledger', false);
+                        if (moveFocus) {
+                            byId('ledger').focus();
+                        }
+                    }
+                }
+
                 function appendDefinition(list, term, value) {
                     list.appendChild(makeElement('dt', '', term));
                     list.appendChild(makeElement('dd', '', formatValue(value)));
                 }
 
-                function renderJob(job) {
+                function renderJob(job, moveFocus) {
                     var target = sectionContent('selected-job');
                     target.replaceChildren();
                     var list = makeElement('dl', 'detail-list');
                     appendDefinition(list, 'Job ID', job.jobId);
-                    appendDefinition(list, 'Status', statusName(job.jobStatus, jobStatusNames));
+                    appendDefinition(list, 'Stored status', statusName(job.jobStatus, jobStatusNames));
                     appendDefinition(list, 'Executor', job.jobExecutor);
                     appendDefinition(list, 'Enqueued', formatDate(job.enqueued));
                     appendDefinition(list, 'Duration', job.jobExecutionDuration);
@@ -535,8 +846,10 @@ namespace JobRunner.Operator
                     appendDefinition(list, 'Next fire', formatDate(job.nextFireAtUtc));
                     appendDefinition(list, 'Last outcome', formatDate(job.lastOutcomeAtUtc));
                     target.appendChild(list);
-                    target.appendChild(makeElement('h3', '', 'Execution message'));
-                    target.appendChild(makeElement('pre', '', formatValue(job.jobExecutionMessage)));
+                    target.appendChild(makeElement('h3', '', 'Raw JobExecutionMessage'));
+                    var message = makeElement('pre', '', formatValue(job.jobExecutionMessage));
+                    message.setAttribute('aria-label', 'Raw JobExecutionMessage');
+                    target.appendChild(message);
                     showContent('selected-job', true);
                     if (statusName(job.jobStatus, jobStatusNames) === 'Failed') {
                         setState(
@@ -546,41 +859,88 @@ namespace JobRunner.Operator
                     } else {
                         setState('selected-job', 'ready', '');
                     }
-                    byId('selected-job').focus();
+                    if (moveFocus) {
+                        byId('selected-job').focus();
+                    }
                 }
 
-                async function selectJob(jobId) {
+                async function selectJob(jobId, updateUrl, moveFocus) {
+                    var normalizedId = positiveInteger(String(jobId), maximumJobId, 0);
+                    if (!normalizedId) {
+                        clearSelection(updateUrl);
+                        return;
+                    }
                     var serial = ++state.selectionSerial;
-                    setState('selected-job', 'loading', 'Loading job ' + formatValue(jobId) + '...');
+                    state.selectedJobId = normalizedId;
+                    if (updateUrl) {
+                        writeLocationState();
+                    }
+                    setState('selected-job', 'loading', 'Loading job ' + formatValue(normalizedId) + '...');
                     showContent('selected-job', false);
                     try {
-                        var job = await getJson('/api/operator/jobs/' + encodeURIComponent(jobId));
+                        var job = await getJson('/api/operator/jobs/' + encodeURIComponent(normalizedId));
                         if (serial === state.selectionSerial) {
-                            renderJob(job);
+                            renderJob(job, moveFocus);
                         }
                     } catch (error) {
                         if (serial === state.selectionSerial) {
                             setState('selected-job', 'error', 'Job evidence could not be loaded. ' + errorText(error));
                             showContent('selected-job', false);
+                            if (moveFocus) {
+                                byId('selected-job').focus();
+                            }
                         }
                     }
                 }
 
-                function clearSelection() {
+                function clearSelection(updateUrl) {
                     state.selectionSerial += 1;
-                    setState('selected-job', 'empty', 'Select a failed job to load its summary.');
+                    state.selectedJobId = null;
+                    if (updateUrl) {
+                        writeLocationState();
+                    }
+                    setState('selected-job', 'empty', 'Select a ledger or failed-queue job to load its evidence.');
                     showContent('selected-job', false);
                     sectionContent('selected-job').replaceChildren();
                 }
 
                 function refresh() {
-                    clearSelection();
                     loadHealth();
                     loadExceptions(1, false);
+                    loadLedger(false);
+                    if (state.selectedJobId) {
+                        selectJob(state.selectedJobId, false, false);
+                    } else {
+                        clearSelection(false);
+                    }
+                }
+
+                function restoreLocation() {
+                    applyLocationState();
+                    loadLedger(false);
+                    if (state.selectedJobId) {
+                        selectJob(state.selectedJobId, false, false);
+                    } else {
+                        clearSelection(false);
+                    }
                 }
 
                 document.addEventListener('DOMContentLoaded', function () {
+                    applyLocationState();
                     byId('refresh').addEventListener('click', refresh);
+                    byId('ledger-filters').addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        state.ledger = readFilterForm();
+                        writeLocationState();
+                        loadLedger(true);
+                    });
+                    byId('clear-filters').addEventListener('click', function () {
+                        state.ledger = emptyLedger();
+                        syncFilterForm();
+                        writeLocationState();
+                        loadLedger(true);
+                    });
+                    window.addEventListener('popstate', restoreLocation);
                     refresh();
                 });
             }());

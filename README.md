@@ -85,7 +85,7 @@ Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be
     readinessProbe:
       httpGet: { path: /health/ready, port: 8080 }
 
-### Default-off operator evidence API and A shell (PJR #46/#47)
+### Default-off operator evidence API and shell (PJR #46, #47 and #48)
 
 Every `/api/operator` and `/operator` route returns 404 while `OperatorUi:Enabled` is `false`, which is the production default. This includes the shell, its assets, and the application-owned `/operator/login` and `/operator/logout` paths. Enabling the flag does not bypass authentication. The existing `ApiKey` middleware still requires exactly one nonempty, valid header value on operator APIs and shell requests; duplicate values return 401. No mutation route is added.
 
@@ -126,9 +126,11 @@ OperatorUi__AuthenticationMode=ReverseProxy
 OperatorUi__ReverseProxy__TrustedProxyAddresses__0=192.0.2.10
 ```
 
-The A shell assumes root-path hosting. Its asset and API URLs begin with `/operator/` and `/api/operator/`; path-base hosting requires a separate, verified change. It uses no new UI dependency and consumes only same-origin read-only GET APIs. The health strip, server-filtered Failed-job queue, pagination, and selected-job summary show real loading, empty, error, and Degraded states. The summary does not render raw `JobData`. CURRENT evidence and PROPOSED controls remain visibly distinct, all proposed mutations stay disabled, values are assigned with `textContent`, and native links and buttons provide keyboard navigation.
+The operator shell assumes root-path hosting. Its asset and API URLs begin with `/operator/` and `/api/operator/`; path-base hosting requires a separate, verified change. It uses no new UI dependency and consumes only same-origin read-only GET APIs. The health strip, server-filtered Failed-job queue, filterable job ledger, pagination, and job detail show real loading, empty, error, and Degraded states. The ledger uses `pageSize=25` and the exact `correlationId`, `triggerId`, `emittedBy`, `executor`, and `jobStatus` filters. Pending, Running, Success and Failed remain stored ledger values; the current synchronous execute endpoints are not presented as a durable queue. The detail presents correlation, emitter, trigger and schedule metadata, followed by the raw `JobExecutionMessage` before the proposed-action area. The shell does not render raw `JobData`.
 
-Middleware and static shell contract tests cover the authentication and markup contracts. They are not browser end-to-end acceptance coverage; interactive browser acceptance remains a separate rollout activity.
+Deep links use query state such as `/operator?page=2&pageSize=25&jobStatus=Failed&correlationId=format-example&job=123`. This is a format example only, not embedded evidence. Applying filters, changing pages, and selecting a job preserve the current filters, page, and selected job; browser back/forward restores that state. Invalid numeric location values fall back safely, and stale responses are ignored. CURRENT evidence and PROPOSED controls remain visibly distinct, all proposed mutations stay disabled, values are assigned with `textContent`, and native links, buttons, and labeled form controls provide keyboard navigation. The ledger table includes a caption, scoped headers, and a keyboard-scrollable region.
+
+Middleware, controller, and static shell contract tests cover authentication, API, markup, and deep-link contracts. They are not browser end-to-end acceptance coverage; interactive browser and screen-reader acceptance remains a separate rollout activity.
 
 `OperatorUi:Enabled` is a temporary rollout flag under DevelApp-Repo-Global #111. Remove the flag and its configuration after the full operator UI rollout instead of leaving it indefinitely.
 
