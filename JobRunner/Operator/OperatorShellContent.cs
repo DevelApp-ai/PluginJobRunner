@@ -32,6 +32,7 @@ namespace JobRunner.Operator
                     <a href="#health">Health</a>
                     <a href="#exceptions">Exceptions</a>
                     <a href="#ledger">Job ledger</a>
+                    <a href="#schedules">Schedules</a>
                     <a href="#selected-job">Job detail</a>
                 </nav>
                 <main id="main-content" tabindex="-1">
@@ -97,6 +98,28 @@ namespace JobRunner.Operator
                         </form>
                         <p data-role="status" class="status" aria-live="polite">Loading job ledger...</p>
                         <div data-role="content" hidden></div>
+                    </section>
+
+                    <section id="schedules" class="panel" data-state="loading" tabindex="-1" aria-labelledby="schedules-title">
+                        <div class="section-heading">
+                            <h2 id="schedules-title">Quartz schedule observer</h2>
+                            <span class="badge current">CURRENT scheduler</span>
+                        </div>
+                        <p class="section-note">Quartz registrations are not Job ledger rows. HelloWorldJob is logging-only and must not appear as a ledger execution. Previous fire time is schedule metadata, not an execution outcome.</p>
+                        <p class="section-note">Registered cron text is identification only and is never substituted for missing trigger metadata. Misfire and overlap behavior remain UNKNOWN. Schedule editing is PROPOSED and disabled.</p>
+                        <form id="schedule-timezone-form" class="filter-form" autocomplete="off">
+                            <div class="filter-field">
+                                <label for="schedule-timezone">Display timezone</label>
+                                <input id="schedule-timezone" name="displayTimeZone" type="text" maxlength="128" value="UTC" required>
+                            </div>
+                            <div class="filter-actions">
+                                <button type="submit">Apply timezone</button>
+                                <button id="schedule-refresh" type="button">Refresh schedules</button>
+                            </div>
+                        </form>
+                        <p data-role="status" class="status" aria-live="polite">Loading Quartz schedule evidence...</p>
+                        <div data-role="content" hidden></div>
+                        <button id="schedule-editing" type="button" disabled title="No verified schedule mutation contract">Schedule editing unavailable</button>
                     </section>
 
                     <section id="selected-job" class="panel" data-state="empty" tabindex="-1" aria-labelledby="selected-job-title">
@@ -238,9 +261,9 @@ namespace JobRunner.Operator
                 font-weight: 700;
                 white-space: nowrap;
             }
-            .badge.current, .badge.healthy { color: var(--current); }
-            .badge.proposed, .badge.degraded, .badge.unknown { color: var(--proposed); }
-            .badge.unhealthy, .badge.failed, .badge.error { color: var(--error); }
+            .badge.current, .badge.healthy, .badge.ready { color: var(--current); }
+            .badge.proposed, .badge.degraded, .badge.unknown, .badge.missing { color: var(--proposed); }
+            .badge.unhealthy, .badge.failed, .badge.error, .badge.unavailable { color: var(--error); }
             .health-grid {
                 display: grid;
                 grid-template-columns: 1fr;
@@ -314,6 +337,17 @@ namespace JobRunner.Operator
             .ledger-table thead th { color: var(--muted); }
             .ledger-table tbody th { font-weight: 400; }
             .ledger-job-button { white-space: nowrap; }
+            .schedule-list { display: grid; gap: 1rem; margin-top: 1rem; }
+            .schedule-card {
+                min-width: 0;
+                border: 1px solid var(--border);
+                border-radius: .4rem;
+                padding: .8rem;
+            }
+            .schedule-card h3 { margin-top: 0; overflow-wrap: anywhere; }
+            .schedule-card h3 .badge { margin-left: .5rem; }
+            .schedule-summary { margin-bottom: 1rem; }
+            #schedule-editing { margin-top: 1rem; }
             .detail-list {
                 display: grid;
                 grid-template-columns: minmax(10rem, 1fr) 2fr;
@@ -350,7 +384,9 @@ namespace JobRunner.Operator
                     healthSerial: 0,
                     exceptionSerial: 0,
                     ledgerSerial: 0,
+                    scheduleSerial: 0,
                     ledger: null,
+                    scheduleTimeZone: 'UTC',
                     selectedJobId: null
                 };
                 var healthStatusNames = ['Healthy', 'Degraded', 'Unhealthy'];
@@ -411,6 +447,34 @@ namespace JobRunner.Operator
                     }
                     var date = new Date(value);
                     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+                }
+
+                function formatUtc(value) {
+                    if (!value) {
+                        return 'Not recorded';
+                    }
+                    var date = new Date(value);
+                    return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
+                }
+
+                function formatZoned(value, timeZone) {
+                    if (!value) {
+                        return 'Not recorded';
+                    }
+                    var date = new Date(value);
+                    if (Number.isNaN(date.getTime())) {
+                        return String(value);
+                    }
+                    var zone = timeZone || 'UTC';
+                    try {
+                        return new Intl.DateTimeFormat(undefined, {
+                            dateStyle: 'medium',
+                            timeStyle: 'long',
+                            timeZone: zone
+                        }).format(date) + ' (' + zone + ')';
+                    } catch (error) {
+                        return String(value) + ' (timezone display unavailable: ' + errorText(error) + ')';
+                    }
                 }
 
                 function formatValue(value) {
@@ -476,8 +540,13 @@ namespace JobRunner.Operator
                     if (ledger.jobStatus && jobStatusNames.indexOf(ledger.jobStatus) < 0) {
                         ledger.jobStatus = '';
                     }
+                    var scheduleTimeZone = params.get('scheduleTimeZone') || 'UTC';
+                    if (!scheduleTimeZone.trim() || scheduleTimeZone.length > 128) {
+                        scheduleTimeZone = 'UTC';
+                    }
                     return {
                         ledger: ledger,
+                        scheduleTimeZone: scheduleTimeZone,
                         selectedJobId: positiveInteger(params.get('job'), maximumJobId, 0)
                     };
                 }
@@ -503,11 +572,17 @@ namespace JobRunner.Operator
                     byId('filter-job-status').value = state.ledger.jobStatus;
                 }
 
+                function syncScheduleForm() {
+                    byId('schedule-timezone').value = state.scheduleTimeZone || 'UTC';
+                }
+
                 function applyLocationState() {
                     var locationState = readLocationState();
                     state.ledger = locationState.ledger;
+                    state.scheduleTimeZone = locationState.scheduleTimeZone;
                     state.selectedJobId = locationState.selectedJobId || null;
                     syncFilterForm();
+                    syncScheduleForm();
                 }
 
                 function writeLocationState() {
@@ -518,6 +593,9 @@ namespace JobRunner.Operator
                     params.set('page', String(state.ledger.page));
                     params.set('pageSize', String(ledgerPageSize));
                     appendLedgerFilters(params, state.ledger);
+                    if (state.scheduleTimeZone && state.scheduleTimeZone !== 'UTC') {
+                        params.set('scheduleTimeZone', state.scheduleTimeZone);
+                    }
                     if (state.selectedJobId) {
                         params.set('job', String(state.selectedJobId));
                     }
@@ -532,6 +610,11 @@ namespace JobRunner.Operator
                     params.set('pageSize', String(ledgerPageSize));
                     appendLedgerFilters(params, state.ledger);
                     return '/api/operator/jobs?' + params.toString();
+                }
+
+                function scheduleUrl() {
+                    return '/api/operator/schedules?displayTimeZone=' +
+                        encodeURIComponent(state.scheduleTimeZone || 'UTC');
                 }
 
                 function healthCard(title, group) {
@@ -830,6 +913,137 @@ namespace JobRunner.Operator
                     list.appendChild(makeElement('dd', '', formatValue(value)));
                 }
 
+                function scheduleCard(schedule, displayTimeZone, schedulerEvidenceAvailable) {
+                    var card = makeElement('article', 'schedule-card');
+                    var heading = makeElement('h3', '', schedule.jobType || 'Unnamed Quartz registration');
+                    heading.appendChild(makeElement(
+                        'span',
+                        'badge ' + statusClass(schedule.evidenceStatus, []),
+                        statusName(schedule.evidenceStatus, [])));
+                    card.appendChild(heading);
+                    card.appendChild(makeElement('p', 'section-note', formatValue(schedule.evidenceMessage)));
+
+                    var canShowTriggerMetadata = schedulerEvidenceAvailable &&
+                        ['Ready', 'Degraded', 'Unknown'].indexOf(schedule.evidenceStatus) >= 0;
+                    var unknownTrigger = 'UNKNOWN: no trigger metadata was read.';
+                    var list = makeElement('dl', 'detail-list');
+                    appendDefinition(list, 'Trigger ID', schedule.triggerId);
+                    appendDefinition(list, 'Trigger group', schedule.triggerGroup);
+                    appendDefinition(list, 'Registered cron (registration only)', schedule.registeredCronExpression);
+                    appendDefinition(list, 'Trigger type', canShowTriggerMetadata ? schedule.triggerType : unknownTrigger);
+                    appendDefinition(list, 'Actual cron expression', canShowTriggerMetadata ? schedule.cronExpression : unknownTrigger);
+                    appendDefinition(list, 'Trigger timezone', canShowTriggerMetadata ? schedule.triggerTimeZone : unknownTrigger);
+                    appendDefinition(list, 'Repeat interval', canShowTriggerMetadata ? schedule.repeatInterval : unknownTrigger);
+                    appendDefinition(list, 'Repeat count', canShowTriggerMetadata ? schedule.repeatCount : unknownTrigger);
+                    appendDefinition(
+                        list,
+                        'Next fire (UTC)',
+                        canShowTriggerMetadata ? formatUtc(schedule.nextFireAtUtc) : unknownTrigger);
+                    appendDefinition(
+                        list,
+                        'Next fire (display timezone)',
+                        canShowTriggerMetadata
+                            ? formatZoned(schedule.nextFireAtDisplay, displayTimeZone)
+                            : unknownTrigger);
+                    appendDefinition(
+                        list,
+                        'Previous fire (UTC; schedule metadata only)',
+                        canShowTriggerMetadata ? formatUtc(schedule.previousFireAtUtc) : unknownTrigger);
+                    appendDefinition(
+                        list,
+                        'Last outcome (UTC)',
+                        schedule.lastOutcomeAtUtc
+                            ? formatUtc(schedule.lastOutcomeAtUtc)
+                            : 'UNKNOWN: no joined ledger outcome.');
+                    card.appendChild(list);
+                    card.appendChild(makeElement('p', 'section-note', 'Outcome: ' + formatValue(schedule.outcomeEvidence)));
+                    card.appendChild(makeElement('p', 'section-note', 'Execution: ' + formatValue(schedule.executionEvidence)));
+                    card.appendChild(makeElement('p', 'section-note', 'Misfire: ' + formatValue(schedule.misfireEvidence)));
+                    card.appendChild(makeElement('p', 'section-note', 'Overlap: ' + formatValue(schedule.overlapEvidence)));
+                    card.appendChild(makeElement('p', 'section-note', 'Editing: ' + formatValue(schedule.editingStatus)));
+                    return card;
+                }
+
+                function renderSchedules(data) {
+                    var target = sectionContent('schedules');
+                    target.replaceChildren();
+                    var summary = makeElement('dl', 'detail-list schedule-summary');
+                    appendDefinition(summary, 'Scheduler status', data.schedulerStatus);
+                    appendDefinition(summary, 'Scheduler started', data.schedulerStarted === true ? 'Yes' : 'No');
+                    appendDefinition(summary, 'Display timezone', data.displayTimeZone);
+                    appendDefinition(summary, 'Registered schedules', data.registeredScheduleCount);
+                    appendDefinition(summary, 'Generated (UTC)', formatUtc(data.generatedAtUtc));
+                    target.appendChild(summary);
+                    if (data.schedulerMessage) {
+                        target.appendChild(makeElement('p', 'section-note', data.schedulerMessage));
+                    }
+
+                    var items = Array.isArray(data.items) ? data.items : [];
+                    if (items.length === 0) {
+                        target.appendChild(makeElement(
+                            'p',
+                            '',
+                            'No Quartz schedule rows were returned. Ledger rows are separate evidence.'));
+                    } else {
+                        var list = makeElement('div', 'schedule-list');
+                        items.forEach(function (schedule) {
+                            list.appendChild(scheduleCard(
+                                schedule,
+                                data.displayTimeZone || state.scheduleTimeZone,
+                                data.schedulerStatus !== 'Unavailable'));
+                        });
+                        target.appendChild(list);
+                    }
+                    showContent('schedules', true);
+
+                    var unavailable = data.schedulerStatus === 'Unavailable';
+                    var incomplete = data.schedulerStarted !== true ||
+                        data.schedulerStatus !== 'Started' ||
+                        items.length !== data.registeredScheduleCount ||
+                        items.some(function (schedule) { return schedule.evidenceStatus !== 'Ready'; });
+                    if (unavailable) {
+                        setState(
+                            'schedules',
+                            'degraded',
+                            'Scheduler evidence is unavailable. No trigger metadata is claimed while scheduler evidence is unavailable.');
+                    } else if (incomplete) {
+                        setState(
+                            'schedules',
+                            'degraded',
+                            'Schedule evidence is Degraded or incomplete. Inspect each registration; missing values remain UNKNOWN.');
+                    } else if (items.length === 0) {
+                        setState('schedules', 'empty', 'No Quartz schedules are registered.');
+                    } else {
+                        setState('schedules', 'ready', '');
+                    }
+                }
+
+                async function loadSchedules(moveFocus) {
+                    var serial = ++state.scheduleSerial;
+                    var requestedTimeZone = state.scheduleTimeZone || 'UTC';
+                    setState('schedules', 'loading', 'Loading Quartz schedule evidence...');
+                    showContent('schedules', false);
+                    try {
+                        var data = await getJson(scheduleUrl());
+                        if (serial !== state.scheduleSerial || requestedTimeZone !== state.scheduleTimeZone) {
+                            return;
+                        }
+                        renderSchedules(data);
+                        if (moveFocus) {
+                            byId('schedules').focus();
+                        }
+                    } catch (error) {
+                        if (serial !== state.scheduleSerial || requestedTimeZone !== state.scheduleTimeZone) {
+                            return;
+                        }
+                        setState('schedules', 'error', 'Schedule evidence could not be loaded. ' + errorText(error));
+                        showContent('schedules', false);
+                        if (moveFocus) {
+                            byId('schedules').focus();
+                        }
+                    }
+                }
+
                 function renderJob(job, moveFocus) {
                     var target = sectionContent('selected-job');
                     target.replaceChildren();
@@ -905,9 +1119,11 @@ namespace JobRunner.Operator
                 }
 
                 function refresh() {
+                    syncScheduleForm();
                     loadHealth();
                     loadExceptions(1, false);
                     loadLedger(false);
+                    loadSchedules(false);
                     if (state.selectedJobId) {
                         selectJob(state.selectedJobId, false, false);
                     } else {
@@ -918,6 +1134,7 @@ namespace JobRunner.Operator
                 function restoreLocation() {
                     applyLocationState();
                     loadLedger(false);
+                    loadSchedules(false);
                     if (state.selectedJobId) {
                         selectJob(state.selectedJobId, false, false);
                     } else {
@@ -939,6 +1156,23 @@ namespace JobRunner.Operator
                         syncFilterForm();
                         writeLocationState();
                         loadLedger(true);
+                    });
+                    byId('schedule-timezone-form').addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        var timeZone = byId('schedule-timezone').value.trim();
+                        if (!timeZone || timeZone.length > 128) {
+                            state.scheduleSerial += 1;
+                            setState('schedules', 'error', 'Display timezone must be non-blank and at most 128 characters.');
+                            showContent('schedules', false);
+                            return;
+                        }
+                        state.scheduleTimeZone = timeZone;
+                        writeLocationState();
+                        loadSchedules(true);
+                    });
+                    byId('schedule-refresh').addEventListener('click', function () {
+                        syncScheduleForm();
+                        loadSchedules(true);
                     });
                     window.addEventListener('popstate', restoreLocation);
                     refresh();
