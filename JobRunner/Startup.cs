@@ -390,8 +390,13 @@ namespace JobRunner
             app.UseAuthorization();
 
             app.UseMiddleware<OperatorUiMiddleware>();
+            app.UseMiddleware<ReverseProxyAuthenticationMiddleware>();
             app.UseMiddleware<ApiKeyMiddleware>();
             app.UseRateLimiter();
+
+            // The shell is reachable only after the flag, trusted-proxy identity,
+            // existing API key and rate-limit checks have all succeeded.
+            app.UseMiddleware<OperatorShellMiddleware>();
 
             app.UseEndpoints(endpoints =>
             {

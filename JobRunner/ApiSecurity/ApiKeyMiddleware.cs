@@ -40,13 +40,23 @@ namespace JobRunner.ApiSecurity
                 return;
             }
 
-            // Try to get API key from header
+            // Require exactly one nonempty API key header value so duplicate
+            // credentials fail closed before comparison.
             if (!context.Request.Headers.TryGetValue(APIKEYNAME, out var extractedApiKey))
             {
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 await context.Response.WriteAsync("Api Key was not provided.");
                 return;
             }
+
+            if (extractedApiKey.Count != 1 || string.IsNullOrEmpty(extractedApiKey[0]))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync("Unauthorized client.");
+                return;
+            }
+
+            string presentedApiKey = extractedApiKey[0]!;
 
             // Get API key from environment variable (more secure than appsettings)
             var appSettings = context.RequestServices.GetRequiredService<IConfiguration>();
@@ -69,7 +79,7 @@ namespace JobRunner.ApiSecurity
                 return;
             }
 
-            if (!apiKey.Equals(extractedApiKey, StringComparison.Ordinal))
+            if (!apiKey.Equals(presentedApiKey, StringComparison.Ordinal))
             {
                 logger.LogWarning("Unauthorized access attempt with invalid API key");
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;

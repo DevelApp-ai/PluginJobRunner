@@ -85,13 +85,50 @@ Kubernetes probes cannot send an `ApiKey` header, so the health endpoints can be
     readinessProbe:
       httpGet: { path: /health/ready, port: 8080 }
 
-### Default-off operator evidence API (PJR #46)
+### Default-off operator evidence API and A shell (PJR #46/#47)
 
-Every `/api/operator` route returns 404 while `OperatorUi:Enabled` is `false`, which is the production default. Setting `OperatorUi__Enabled=true` exposes only the read-only evidence endpoints below. The existing `ApiKey` header middleware still runs after the feature-flag middleware, so enabling the flag does not bypass or replace authentication. This slice adds no browser authentication and no mutation route.
+Every `/api/operator` and `/operator` route returns 404 while `OperatorUi:Enabled` is `false`, which is the production default. This includes the shell, its assets, and the application-owned `/operator/login` and `/operator/logout` paths. Enabling the flag does not bypass authentication. The existing `ApiKey` middleware still requires exactly one nonempty, valid header value on operator APIs and shell requests; duplicate values return 401. No mutation route is added.
 
 * `GET /api/operator/overview` returns real aggregate, liveness and readiness health evidence. Entries retain status, tags, description, data, duration and exception evidence. Degraded is not flattened to Healthy or Unhealthy, and an empty liveness/readiness group is Degraded with an explanation.
-* `GET /api/operator/jobs` returns the job ledger with deterministic Enqueued-descending/JobId-descending paging. `page` defaults to 1 (maximum 1,000,000), `pageSize` defaults to 50 (maximum 200), and exact `correlationId`, `triggerId`, `emittedBy` and `executor` filters are available. Invalid paging or filter values return 400.
+* `GET /api/operator/jobs` returns the job ledger with deterministic Enqueued-descending/JobId-descending paging. `page` defaults to 1 (maximum 1,000,000), `pageSize` defaults to 50 (maximum 200), and exact `correlationId`, `triggerId`, `emittedBy`, `executor` and `jobStatus` filters are available. `jobStatus` must be a defined `JobStatus` value. Invalid paging or filter values return 400.
 * `GET /api/operator/jobs/{id}` returns one job's detail. Raw `JobData` is confined to this authenticated detail response; list items never contain it. Both list and detail retain the execution message and schedule/correlation evidence.
+
+#### Trusted reverse-proxy authentication
+
+The selected browser authentication design is a **trusted authenticating reverse proxy**. The proxy owns login and logout. The application adds no cookie session, login page, logout page, or browser access to the API key.
+
+For `/operator` and `/api/operator` requests, the proxy must strip client-supplied `ApiKey` and `X-Operator-User` headers, then inject exactly one of each. The proxy hop must use HTTPS or an equivalently protected network. Browser JavaScript never receives the key, and keys must not appear in URLs, browser storage, or logs. Direct API clients remain unchanged: evidence APIs still require the existing `ApiKey` header, but do not require a proxy identity.
+
+Shell routes additionally require both of the following:
+
+* The direct remote IP matches an explicitly configured `OperatorUi:ReverseProxy:TrustedProxyAddresses` entry. `X-Forwarded-For` is not proof of proxy identity. IPv4-mapped IPv6 addresses are normalized before comparison.
+* Exactly one valid `X-Operator-User` value is present. Missing, duplicate, combined, blank, overlong, control-character, comma-containing, or outer-whitespace-padded identities return 401.
+
+Empty trust configuration, an untrusted direct peer, and missing credentials fail closed with 401. A missing or malformed authentication mode, or any malformed configured proxy address, returns 500. Every configured address is validated, including entries after a match.
+
+The default configuration remains disabled with an empty trust list:
+
+```json
+"OperatorUi": {
+  "Enabled": false,
+  "AuthenticationMode": "ReverseProxy",
+  "ReverseProxy": {
+    "TrustedProxyAddresses": []
+  }
+}
+```
+
+**Example configuration only:** the following uses the reserved documentation address `192.0.2.10`; replace it with the actual direct proxy IP and manage the API key through the deployment's secret store.
+
+```text
+OperatorUi__Enabled=true
+OperatorUi__AuthenticationMode=ReverseProxy
+OperatorUi__ReverseProxy__TrustedProxyAddresses__0=192.0.2.10
+```
+
+The A shell assumes root-path hosting. Its asset and API URLs begin with `/operator/` and `/api/operator/`; path-base hosting requires a separate, verified change. It uses no new UI dependency and consumes only same-origin read-only GET APIs. The health strip, server-filtered Failed-job queue, pagination, and selected-job summary show real loading, empty, error, and Degraded states. The summary does not render raw `JobData`. CURRENT evidence and PROPOSED controls remain visibly distinct, all proposed mutations stay disabled, values are assigned with `textContent`, and native links and buttons provide keyboard navigation.
+
+Middleware and static shell contract tests cover the authentication and markup contracts. They are not browser end-to-end acceptance coverage; interactive browser acceptance remains a separate rollout activity.
 
 `OperatorUi:Enabled` is a temporary rollout flag under DevelApp-Repo-Global #111. Remove the flag and its configuration after the full operator UI rollout instead of leaving it indefinitely.
 
