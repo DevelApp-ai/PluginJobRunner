@@ -94,6 +94,7 @@ namespace JobExecutorTest
 
         [Theory]
         [InlineData("/api/operator/overview")]
+        [InlineData("/api/operator/schedules")]
         [InlineData("/api/jobs")]
         [InlineData("/operatorial")]
         public async Task NonShellRoutes_ContinueToTheNextMiddleware(string path)
@@ -238,6 +239,42 @@ namespace JobExecutorTest
             Assert.Contains("textContent", result.Body);
             Assert.DoesNotContain("innerHTML", result.Body);
             Assert.DoesNotContain("method:", result.Body);
+        }
+
+        [Fact]
+        public async Task ShellContract_ScheduleObserverHasLabeledTimezoneAndDisabledEditing()
+        {
+            var result = await RunShell(HttpMethods.Get, "/operator");
+
+            Assert.Contains("id=\"schedules\"", result.Body);
+            Assert.Contains("<label for=\"schedule-timezone\">Display timezone</label>", result.Body);
+            Assert.Contains("id=\"schedule-timezone\" name=\"displayTimeZone\" type=\"text\" maxlength=\"128\" value=\"UTC\" required", result.Body);
+            Assert.Contains("id=\"schedule-editing\" type=\"button\" disabled", result.Body);
+            Assert.Contains("Quartz registrations are not Job ledger rows.", result.Body);
+            Assert.Contains("HelloWorldJob is logging-only", result.Body);
+            Assert.Contains("Previous fire time is schedule metadata, not an execution outcome.", result.Body);
+            Assert.Contains("Misfire and overlap behavior remain UNKNOWN.", result.Body);
+            Assert.Contains("Registered cron text is identification only", result.Body);
+        }
+
+        [Fact]
+        public async Task ShellContract_ScheduleJavaScriptUsesReadOnlyDeepLinksAndStaleResponseProtection()
+        {
+            var result = await RunShell(HttpMethods.Get, "/operator/assets/operator.js");
+
+            Assert.Contains("async function loadSchedules(moveFocus)", result.Body);
+            Assert.Contains("'/api/operator/schedules?displayTimeZone='", result.Body);
+            Assert.Contains("params.set('scheduleTimeZone', state.scheduleTimeZone)", result.Body);
+            Assert.Contains("serial !== state.scheduleSerial", result.Body);
+            Assert.Contains("new Intl.DateTimeFormat", result.Body);
+            Assert.Contains("schedule.nextFireAtDisplay", result.Body);
+            Assert.Contains("schedule.executionEvidence", result.Body);
+            Assert.Contains("No trigger metadata is claimed while scheduler evidence is unavailable.", result.Body);
+            Assert.Contains("window.addEventListener('popstate', restoreLocation)", result.Body);
+            Assert.Contains("credentials: 'same-origin'", result.Body);
+            Assert.DoesNotContain("method:", result.Body);
+            Assert.DoesNotContain("jobData", result.Body);
+            Assert.DoesNotContain("innerHTML", result.Body);
         }
 
         private static void AssertSecurityHeaders(HttpContext context)
