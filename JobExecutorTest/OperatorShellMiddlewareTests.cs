@@ -185,6 +185,61 @@ namespace JobExecutorTest
             Assert.Contains("Health evidence is Degraded or incomplete.", javaScript.Body);
         }
 
+        [Fact]
+        public async Task ShellContract_LedgerHasLabeledFiltersAndDetailBeforeProposedActions()
+        {
+            var result = await RunShell(HttpMethods.Get, "/operator");
+
+            Assert.Contains("id=\"ledger\"", result.Body);
+            Assert.Contains("id=\"ledger-filters\"", result.Body);
+            Assert.Contains("<label for=\"filter-correlation\">Correlation ID</label>", result.Body);
+            Assert.Contains("<label for=\"filter-trigger\">Trigger ID</label>", result.Body);
+            Assert.Contains("<label for=\"filter-emitted-by\">Emitted by</label>", result.Body);
+            Assert.Contains("<label for=\"filter-executor\">Executor</label>", result.Body);
+            Assert.Contains("<label for=\"filter-job-status\">Stored status</label>", result.Body);
+            Assert.Contains("<option value=\"Pending\">Pending</option>", result.Body);
+            Assert.Contains("<option value=\"Running\">Running</option>", result.Body);
+            Assert.Contains("<option value=\"Success\">Success</option>", result.Body);
+            Assert.Contains("<option value=\"Failed\">Failed</option>", result.Body);
+            Assert.Contains("Pending, Running, Success and Failed are stored ledger values.", result.Body);
+            Assert.Contains("not presented as a durable queue", result.Body);
+            Assert.Contains("Raw JobExecutionMessage", result.Body);
+            Assert.Contains("Delete row is a separate destructive action", result.Body);
+            Assert.Contains("never labeled Abort", result.Body);
+
+            int detailIndex = result.Body.IndexOf("id=\"selected-job\"", StringComparison.Ordinal);
+            int proposedIndex = result.Body.IndexOf("aria-labelledby=\"proposed-title\"", StringComparison.Ordinal);
+            Assert.True(detailIndex >= 0);
+            Assert.True(proposedIndex > detailIndex);
+        }
+
+        [Fact]
+        public async Task ShellContract_LedgerJavaScriptPreservesDeepLinksAndAccessiblePaging()
+        {
+            var result = await RunShell(HttpMethods.Get, "/operator/assets/operator.js");
+
+            Assert.Contains("new URLSearchParams(window.location.search)", result.Body);
+            Assert.Contains("window.history.pushState", result.Body);
+            Assert.Contains("window.addEventListener('popstate', restoreLocation)", result.Body);
+            Assert.Contains("params.set('job'", result.Body);
+            Assert.Contains("appendLedgerFilters(params, state.ledger)", result.Body);
+            Assert.Contains("async function loadLedger(moveFocus)", result.Body);
+            Assert.Contains("serial !== state.ledgerSerial", result.Body);
+            Assert.Contains("serial === state.selectionSerial", result.Body);
+            Assert.Contains("header.setAttribute('scope', 'col')", result.Body);
+            Assert.Contains("jobHeader.setAttribute('scope', 'row')", result.Body);
+            Assert.Contains("scroll.setAttribute('role', 'region')", result.Body);
+            Assert.Contains("scroll.setAttribute('aria-label', 'Job ledger table')", result.Body);
+            Assert.Contains("'caption',", result.Body);
+            Assert.Contains("previous.disabled = !(data.hasPrevious || currentPage > 1)", result.Body);
+            Assert.Contains("No jobs match these filters on this page.", result.Body);
+            Assert.Contains("Raw JobExecutionMessage", result.Body);
+            Assert.Contains("credentials: 'same-origin'", result.Body);
+            Assert.Contains("textContent", result.Body);
+            Assert.DoesNotContain("innerHTML", result.Body);
+            Assert.DoesNotContain("method:", result.Body);
+        }
+
         private static void AssertSecurityHeaders(HttpContext context)
         {
             Assert.Equal("no-store", context.Response.Headers["Cache-Control"].ToString());

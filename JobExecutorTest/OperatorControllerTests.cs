@@ -210,6 +210,34 @@ namespace JobExecutorTest
             Assert.IsType<NotFoundResult>(missing.Result);
         }
 
+        [Theory]
+        [InlineData(JobStatus.Pending)]
+        [InlineData(JobStatus.Running)]
+        [InlineData(JobStatus.Success)]
+        [InlineData(JobStatus.Failed)]
+        public async Task JobDetail_PreservesStoredStatusAndScheduleEvidence(JobStatus storedStatus)
+        {
+            using var context = CreateContext();
+            using var provider = HealthProvider();
+            var controller = CreateController(context, provider);
+            var enqueued = new DateTime(2026, 12, 27, 8, 0, 0, DateTimeKind.Utc);
+            var stored = CreateJob(7, enqueued, "status");
+            stored.JobStatus = storedStatus;
+            context.Job.Add(stored);
+            await context.SaveChangesAsync();
+
+            var detail = OkValue(await controller.GetJob(7, CancellationToken.None));
+
+            Assert.Equal(storedStatus, detail.JobStatus);
+            Assert.Equal("correlation-status", detail.CorrelationId);
+            Assert.Equal("emitter-status", detail.EmittedBy);
+            Assert.Equal("trigger-status", detail.TriggerId);
+            Assert.Equal("0 * * * * ?", detail.TriggerExpression);
+            Assert.Equal(enqueued.AddDays(1).AddMinutes(7), detail.NextFireAtUtc);
+            Assert.Equal(enqueued.AddMinutes(1), detail.LastOutcomeAtUtc);
+            Assert.Equal("message-status", detail.JobExecutionMessage);
+        }
+
         [Fact]
         public void Controller_HasNoMutationRoutes()
         {
