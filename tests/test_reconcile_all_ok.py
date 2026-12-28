@@ -144,6 +144,7 @@ class VerdictMatrixTests(unittest.TestCase):
                 ("build-and-test", "build-and-test-z13a", "build-and-test-hosted"),
                 ("codeql-actions", "codeql-actions-z13a-linux", "codeql-actions-hosted"),
                 ("codeql-csharp", "codeql-csharp-z13a-linux", "codeql-csharp-hosted"),
+                ("all-ok", "all_ok", "all_ok-hosted"),
             ],
             list(reconcile.PAIR_SPECS),
         )

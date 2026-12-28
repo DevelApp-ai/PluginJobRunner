@@ -38,6 +38,7 @@ PAIR_SPECS = (
     ("build-and-test", "build-and-test-z13a", "build-and-test-hosted"),
     ("codeql-actions", "codeql-actions-z13a-linux", "codeql-actions-hosted"),
     ("codeql-csharp", "codeql-csharp-z13a-linux", "codeql-csharp-hosted"),
+    ("all-ok", "all_ok", "all_ok-hosted"),
 )
 HOSTED_LANES = {hosted for _, _, hosted in PAIR_SPECS} | {
     # release.yml build and the path-filtered SBoB PR drift check are solo
@@ -210,10 +211,15 @@ def lane_from_check_run(raw: dict[str, Any]) -> Lane:
 
 
 def is_ignored_check_name(name: str) -> bool:
-    """Ignore only the status writer, its pair, and the retired budget gate."""
+    """Ignore only the status writer lanes and the retired budget gate.
+
+    The all_ok local gate is NOT ignored: it is the local lane of the all-ok
+    race pair (all_ok / all_ok-hosted), so a red gate fails the verdict and
+    a green gate carries the pair while the hosted twin stands down
+    (skipped) pre-merge.
+    """
     return (
-        name == "all_ok"
-        or name.startswith(("all_ok ", "all_ok(", "all_ok:"))
+        name.startswith(("all_ok ", "all_ok(", "all_ok:"))
         or name.startswith("reconcile-")
         or name == "hosted-fallback-armed"
     )
