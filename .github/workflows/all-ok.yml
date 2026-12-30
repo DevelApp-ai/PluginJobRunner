@@ -115,3 +115,4 @@ jobs:
         command -v python3 >/dev/null 2>&1 || { echo '::error::python3 is required'; exit 1; }
         command -v curl >/dev/null 2>&1 || { echo '::error::curl is required'; exit 1; }
         python3 .github/scripts/reconcile_all_ok.py
+# v5 re-evaluation nudge 2026-12-30: restore the settled success verdict (the 04:30Z cron re-posted it with the pre-merge main-script semantics).
